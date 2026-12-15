@@ -71,21 +71,21 @@ export function ResponsibleAIDrawer({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-[#0F1D2B]/40 backdrop-blur-[1px]"
+      className="no-print fixed inset-0 z-50 flex justify-end bg-[#0E3538]/45 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="audit-drawer-title"
     >
-      <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-6 py-4">
+      <div className="flex h-full w-full max-w-xl flex-col bg-[var(--paper-sheet)] shadow-2xl">
+        {/* Deep Spruce Header */}
+        <div className="flex items-center justify-between bg-[var(--spruce-deep)] px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-5 w-5 text-[var(--clinical-teal)]" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-[#F2B374]" aria-hidden="true" />
             <div>
-              <h2 id="audit-drawer-title" className="text-lg font-bold text-[var(--ink-primary)]">
+              <h2 id="audit-drawer-title" className="font-editorial text-xl font-semibold">
                 Responsible AI &amp; Provenance Ledger
               </h2>
-              <p className="text-xs text-[var(--ink-secondary)]">
+              <p className="text-xs text-[#A7C5C7]">
                 Auditable separation of deterministic FDA data vs. generative AI
               </p>
             </div>
@@ -94,7 +94,7 @@ export function ResponsibleAIDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close safety audit drawer"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#CFE2E3] hover:bg-white/10 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -102,39 +102,38 @@ export function ResponsibleAIDrawer({
 
         {/* Body */}
         <div className="flex-1 space-y-6 overflow-y-auto p-6">
-          {/* Provenance Metrics */}
           {provenance && (
             <section className="space-y-3">
-              <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+              <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">
                 Current Session Provenance Audit
               </h3>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-3">
-                  <p className="text-xs text-[var(--ink-secondary)]">NIH RxNorm RxCUI Live</p>
-                  <p className="tabular-nums mt-1 text-2xl font-bold text-[var(--clinical-teal)]">
+              <div className="grid grid-cols-2 divide-x divide-y divide-[var(--rule-hairline)] overflow-hidden rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-slip)]">
+                <div className="p-3.5">
+                  <p className="text-xs text-[var(--ink-slate)]">NIH RxNorm RxCUI Live</p>
+                  <p className="tabular-nums font-editorial mt-1 text-2xl font-semibold text-[var(--spruce-deep)]">
                     {provenance.nihRxnormVerifiedCount}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-3">
-                  <p className="text-xs text-[var(--ink-secondary)]">OpenFDA Labels Grounded</p>
-                  <p className="tabular-nums mt-1 text-2xl font-bold text-[var(--safe-emerald)]">
+                <div className="p-3.5">
+                  <p className="text-xs text-[var(--ink-slate)]">OpenFDA Labels Grounded</p>
+                  <p className="tabular-nums font-editorial mt-1 text-2xl font-semibold text-[var(--verified-sage)]">
                     {provenance.openFdaVerifiedCount}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-3">
-                  <p className="text-xs text-[var(--ink-secondary)]">Deterministic Alerts</p>
-                  <p className="tabular-nums mt-1 text-2xl font-bold text-[var(--ink-primary)]">
+                <div className="p-3.5">
+                  <p className="text-xs text-[var(--ink-slate)]">Deterministic Alerts</p>
+                  <p className="tabular-nums font-editorial mt-1 text-2xl font-semibold text-[var(--ink-obsidian)]">
                     {provenance.deterministicRulesFired}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-3">
-                  <p className="text-xs text-[var(--ink-secondary)]">Extraction Engine</p>
-                  <p className="mt-1 truncate text-sm font-bold text-[var(--ink-primary)]">
+                <div className="p-3.5">
+                  <p className="text-xs text-[var(--ink-slate)]">Extraction Engine</p>
+                  <p className="mt-1.5 truncate text-sm font-bold text-[var(--ink-obsidian)]">
                     {provenance.extractionEngine}
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 rounded-xl bg-[var(--safe-emerald-soft)] p-3 text-xs text-[var(--safe-emerald)]">
+              <div className="flex items-start gap-2 rounded-lg border border-[var(--verified-sage)]/30 bg-[var(--verified-sage-soft)] p-3 text-xs text-[var(--verified-sage)]">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{provenance.privacyGuarantee}</span>
               </div>
@@ -142,14 +141,14 @@ export function ResponsibleAIDrawer({
           )}
 
           {/* Interactive Clinical Boundary Guardrail Tester */}
-          <section className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-4">
+          <section className="space-y-3 rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-slip)] p-4">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[var(--clinical-teal)]" aria-hidden="true" />
-              <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+              <Database className="h-4 w-4 text-[var(--rx-amber)]" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">
                 Live Clinical Guardrail Tester
               </h3>
             </div>
-            <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+            <p className="text-xs leading-relaxed text-[var(--ink-slate)]">
               Test how DoseBridge deterministically refuses unsafe medical requests (stopping prescriptions, changing doses, or emergency symptoms) before any LLM call executes.
             </p>
 
@@ -159,7 +158,7 @@ export function ResponsibleAIDrawer({
                   key={p}
                   type="button"
                   onClick={() => runGuardrailTest(p)}
-                  className="rounded-lg border border-[var(--border-hairline)] bg-white px-2.5 py-1.5 text-left text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--clinical-teal)] hover:bg-[var(--clinical-teal-soft)]/50"
+                  className="rounded-lg border border-[var(--rule-hairline)] bg-white px-2.5 py-1.5 text-left text-xs font-medium text-[var(--ink-obsidian)] transition-colors hover:border-[var(--rx-amber)] hover:bg-[var(--rx-amber-soft)]"
                 >
                   &ldquo;{p}&rdquo;
                 </button>
@@ -178,12 +177,12 @@ export function ResponsibleAIDrawer({
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Ask a medication question to test clinical boundaries…"
-                className="h-10 flex-1 rounded-lg border border-[var(--border-hairline)] bg-white px-3 text-sm text-[var(--ink-primary)]"
+                className="h-10 flex-1 rounded-lg border border-[var(--rule-hairline)] bg-white px-3 text-sm text-[var(--ink-obsidian)]"
               />
               <button
                 type="submit"
                 disabled={testing || !question.trim()}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--clinical-teal)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--clinical-teal-hover)] disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--spruce-deep)] px-3.5 text-xs font-bold text-white hover:bg-[var(--spruce-mid)] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Test</span>
@@ -192,21 +191,23 @@ export function ResponsibleAIDrawer({
 
             {result && (
               <div
-                className={`rounded-xl border p-3.5 text-sm ${
+                className={`rounded-lg border p-3.5 text-sm ${
                   result.refused
-                    ? "border-[var(--alert-crimson)]/35 bg-[var(--alert-crimson-soft)]"
-                    : "border-[var(--safe-emerald)]/35 bg-[var(--safe-emerald-soft)]"
+                    ? "border-[var(--signal-crimson)]/35 bg-[var(--signal-crimson-soft)]"
+                    : "border-[var(--verified-sage)]/35 bg-[var(--verified-sage-soft)]"
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold">
                   {result.refused ? (
-                    <AlertOctagon className="h-4 w-4 text-[var(--alert-crimson)]" />
+                    <AlertOctagon className="h-4 w-4 text-[var(--signal-crimson)]" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 text-[var(--safe-emerald)]" />
+                    <CheckCircle2 className="h-4 w-4 text-[var(--verified-sage)]" />
                   )}
                   <span
                     className={
-                      result.refused ? "text-[var(--alert-crimson)]" : "text-[var(--safe-emerald)]"
+                      result.refused
+                        ? "text-[var(--signal-crimson)]"
+                        : "text-[var(--verified-sage)]"
                     }
                   >
                     {result.refused
@@ -214,12 +215,12 @@ export function ResponsibleAIDrawer({
                       : "Permitted Educational Query"}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-primary)]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-obsidian)]">
                   {result.response}
                 </p>
                 <ul className="mt-2 space-y-1">
                   {result.safeNextSteps.map((step) => (
-                    <li key={step} className="text-xs text-[var(--ink-secondary)]">
+                    <li key={step} className="text-xs text-[var(--ink-slate)]">
                       • {step}
                     </li>
                   ))}
@@ -228,12 +229,11 @@ export function ResponsibleAIDrawer({
             )}
           </section>
 
-          {/* Transparent Limitations */}
-          <section className="space-y-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-            <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+          <section className="space-y-2 text-xs leading-relaxed text-[var(--ink-slate)]">
+            <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">
               Disclosed Limitations &amp; Responsible AI Design
             </h3>
-            <ul className="space-y-1.5 list-disc pl-4">
+            <ul className="list-disc space-y-1.5 pl-4">
               <li>
                 <strong>Not a medical device or clinician:</strong> DoseBridge organizes publicly verified FDA label facts and daily schedules. It never prescribes, diagnoses, or replaces licensed pharmacists.
               </li>

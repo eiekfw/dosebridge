@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertOctagon, CheckCircle2, Info, ShieldAlert } from "lucide-react";
+import { Info, ShieldAlert } from "lucide-react";
 import { HeaderBar } from "@/components/HeaderBar";
+import { DossierMasthead } from "@/components/DossierMasthead";
 import { InputBench } from "@/components/InputBench";
 import { PipelineTelemetry } from "@/components/PipelineTelemetry";
 import { SafetyAlertsPanel } from "@/components/SafetyAlertsPanel";
@@ -12,7 +13,7 @@ import { ResponsibleAIDrawer } from "@/components/ResponsibleAIDrawer";
 import { ApiSettingsModal } from "@/components/ApiSettingsModal";
 import { PrintFridgeSheet } from "@/components/PrintFridgeSheet";
 import { CLINICAL_SCENARIOS, ClinicalScenario } from "@/lib/scenarios";
-import { DEFAULT_ANCHORS, solveCircadianSchedule } from "@/lib/scheduler";
+import { solveCircadianSchedule } from "@/lib/scheduler";
 import { UI_STRINGS } from "@/lib/i18n";
 import {
   AnalysisResponse,
@@ -78,7 +79,6 @@ export default function HomePage() {
         }
         const typed = data as AnalysisResponse;
         setAnalysis(typed);
-        // Sync extracted medications back to manual editor if we parsed from free text
         if (!opts.meds && typed.medications.length > 0) {
           setMedications(
             typed.medications.map((m) => ({
@@ -103,7 +103,6 @@ export default function HomePage() {
     [anchors, userGeminiKey]
   );
 
-  // Initial load: check server Gemini status + run Scenario 1 live against NIH RxNorm & OpenFDA!
   useEffect(() => {
     const saved =
       typeof window !== "undefined" ? sessionStorage.getItem("dosebridge_gemini_key") || "" : "";
@@ -143,7 +142,6 @@ export default function HomePage() {
   const handleAnchorsChange = (nextAnchors: AnchorTimes) => {
     setAnchors(nextAnchors);
     if (!analysis) return;
-    // Instant client-side re-solve for zero-latency interactive timeline!
     const solved = solveCircadianSchedule(analysis.medications, analysis.alerts, nextAnchors);
     setAnalysis({
       ...analysis,
@@ -215,12 +213,9 @@ export default function HomePage() {
     }
   };
 
-  const criticalCount = analysis?.alerts.filter((a) => a.severity === "critical").length ?? 0;
-  const fdaVerified = analysis?.provenance.openFdaVerifiedCount ?? 0;
-  const rxVerified = analysis?.provenance.nihRxnormVerifiedCount ?? 0;
-
   return (
-    <div className="min-h-screen bg-[var(--surface-paper)]">
+    <div className="min-h-screen bg-[var(--paper-ground)]">
+      {/* Seamless Deep Spruce Apothecary Header + Full-Bleed Dossier Masthead */}
       <HeaderBar
         language={language}
         onLanguageChange={setLanguage}
@@ -231,178 +226,116 @@ export default function HomePage() {
         canPrint={Boolean(analysis)}
       />
 
-      <main className="no-print mx-auto max-w-7xl space-y-8 px-4 py-7 sm:px-6 lg:px-8">
-        {/* Crisp Editorial Clinical Intro */}
-        <section className="max-w-3xl space-y-2.5">
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl sm:leading-[1.15]">
-            {t.headline}
-          </h1>
-          <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
-            {t.subheadline}
-          </p>
-        </section>
+      <DossierMasthead
+        language={language}
+        activeScenarioId={activeScenarioId}
+        analysis={analysis}
+        onSelectScenario={handleSelectScenario}
+      />
 
-        {/* Intake Bench + 1-Click Clinical Scenarios */}
-        <InputBench
-          language={language}
-          activeScenarioId={activeScenarioId}
-          medications={medications}
-          rawText={rawText}
-          lifestyleFactors={lifestyleFactors}
-          loading={loading}
-          error={error}
-          onSelectScenario={handleSelectScenario}
-          onRawTextChange={(val) => {
-            setActiveScenarioId(null);
-            setRawText(val);
-          }}
-          onMedicationsChange={(next) => {
-            setActiveScenarioId(null);
-            setMedications(next);
-          }}
-          onToggleLifestyle={(factor) => {
-            setActiveScenarioId(null);
-            setLifestyleFactors((prev) =>
-              prev.includes(factor) ? prev.filter((f) => f !== factor) : [...prev, factor]
-            );
-          }}
-          onAnalyzeText={() =>
-            runAnalysis({
-              text: rawText,
-              lifestyle: lifestyleFactors,
-              anchorOverride: anchors,
-            })
-          }
-          onAnalyzeMeds={() =>
-            runAnalysis({
-              meds: medications,
-              lifestyle: lifestyleFactors,
-              anchorOverride: anchors,
-            })
-          }
-          onUploadPhoto={handleUploadPhoto}
-        />
-
-        {/* Loading skeleton */}
-        {loading && !analysis && (
-          <div className="rounded-2xl border border-[var(--border-hairline)] bg-white p-8 text-center">
-            <p className="text-base font-semibold text-[var(--clinical-teal)]">
-              {t.analyzingBtn}
-            </p>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Resolving RxCUI codes via rxnav.nlm.nih.gov and fetching official OpenFDA drug labels…
-            </p>
-          </div>
-        )}
-
-        {/* Analysis Workspace */}
-        {analysis && (
-          <div className="space-y-8">
-            {/* Compact Status Strip */}
-            <section
-              aria-label="Clinical verification summary"
-              className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-            >
-              <div
-                className={`rounded-2xl border p-4 ${
-                  criticalCount > 0
-                    ? "border-[var(--alert-crimson)]/35 bg-[var(--alert-crimson-soft)]"
-                    : "border-[var(--safe-emerald)]/35 bg-[var(--safe-emerald-soft)]"
-                }`}
-              >
-                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-                  {criticalCount > 0 ? (
-                    <AlertOctagon className="h-4 w-4 text-[var(--alert-crimson)]" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4 text-[var(--safe-emerald)]" />
-                  )}
-                  <span>Critical Conflicts</span>
-                </div>
-                <p
-                  className={`tabular-nums mt-1.5 text-2xl font-bold ${
-                    criticalCount > 0 ? "text-[var(--alert-crimson)]" : "text-[var(--safe-emerald)]"
-                  }`}
-                >
-                  {criticalCount}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-white p-4">
-                <p className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  Total Safety Findings
-                </p>
-                <p className="tabular-nums mt-1.5 text-2xl font-bold text-[var(--ink-primary)]">
-                  {analysis.alerts.length}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-white p-4">
-                <p className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  NIH RxNorm Verified
-                </p>
-                <p className="tabular-nums mt-1.5 text-2xl font-bold text-[var(--clinical-teal)]">
-                  {rxVerified}/{analysis.medications.length}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-white p-4">
-                <p className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  OpenFDA Labels Cited
-                </p>
-                <p className="tabular-nums mt-1.5 text-2xl font-bold text-[var(--safe-emerald)]">
-                  {fdaVerified}/{analysis.medications.length}
-                </p>
-              </div>
-            </section>
-
-            {/* 4-Stage Neuro-Symbolic Telemetry Strip */}
-            <PipelineTelemetry stages={analysis.pipelineTelemetry} />
-
-            {/* Primary Focus 1: Verified Clinical Safety Alerts */}
-            <SafetyAlertsPanel alerts={analysis.alerts} language={language} />
-
-            {/* Primary Focus 2: Signature 24h Interactive Circadian Dosing Arc */}
-            <CircadianTimeline
-              schedule={analysis.schedule}
-              bridges={analysis.separationBridges}
-              anchors={anchors}
+      {/* Asymmetric 2-Column Swiss Apothecary Clinical Dossier Workbench */}
+      <main className="no-print mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* Left Sticky Rail (4 cols): Tactile Medicine Cabinet Slip + Verification Trail */}
+          <aside className="space-y-5 lg:sticky lg:top-20 lg:col-span-4">
+            <InputBench
               language={language}
-              onAnchorsChange={handleAnchorsChange}
+              medications={medications}
+              rawText={rawText}
+              lifestyleFactors={lifestyleFactors}
+              loading={loading}
+              error={error}
+              onRawTextChange={(val) => {
+                setActiveScenarioId(null);
+                setRawText(val);
+              }}
+              onMedicationsChange={(next) => {
+                setActiveScenarioId(null);
+                setMedications(next);
+              }}
+              onToggleLifestyle={(factor) => {
+                setActiveScenarioId(null);
+                setLifestyleFactors((prev) =>
+                  prev.includes(factor) ? prev.filter((f) => f !== factor) : [...prev, factor]
+                );
+              }}
+              onAnalyzeText={() =>
+                runAnalysis({
+                  text: rawText,
+                  lifestyle: lifestyleFactors,
+                  anchorOverride: anchors,
+                })
+              }
+              onAnalyzeMeds={() =>
+                runAnalysis({
+                  meds: medications,
+                  lifestyle: lifestyleFactors,
+                  anchorOverride: anchors,
+                })
+              }
+              onUploadPhoto={handleUploadPhoto}
             />
 
-            {/* Primary Focus 3: Large-Print Multilingual Caregiver Cards + Pharmacist Questions */}
-            <CaregiverCards
-              medications={analysis.medications}
-              questions={analysis.pharmacistQuestions}
-              language={language}
-            />
+            {analysis && <PipelineTelemetry stages={analysis.pipelineTelemetry} />}
+          </aside>
 
-            {/* Persistent Responsible AI Footer Banner */}
-            <footer className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-white p-5 text-sm text-[var(--ink-secondary)]">
-              <div className="flex max-w-3xl items-start gap-2.5">
-                <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--clinical-teal)]"
-                  aria-hidden="true"
+          {/* Right Editorial Canvas (8 cols): Consult Alerts -> Circadian Arc -> Bottle Labels -> Tear-Off Slip */}
+          <div className="space-y-10 lg:col-span-8">
+            {loading && !analysis && (
+              <div className="rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-sheet)] p-10 text-center">
+                <p className="font-editorial text-xl font-semibold text-[var(--spruce-deep)]">
+                  {t.analyzingBtn}
+                </p>
+                <p className="mt-1 text-sm text-[var(--ink-slate)]">
+                  Resolving RxCUI codes via rxnav.nlm.nih.gov and fetching official OpenFDA drug labels…
+                </p>
+              </div>
+            )}
+
+            {analysis && (
+              <>
+                <SafetyAlertsPanel alerts={analysis.alerts} language={language} />
+
+                <CircadianTimeline
+                  schedule={analysis.schedule}
+                  bridges={analysis.separationBridges}
+                  anchors={anchors}
+                  language={language}
+                  onAnchorsChange={handleAnchorsChange}
                 />
-                <p className="leading-relaxed">{t.disclaimerBanner}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAuditOpen(true)}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--clinical-teal)] px-3.5 py-2 text-xs font-semibold text-[var(--clinical-teal)] hover:bg-[var(--clinical-teal-soft)]"
-              >
-                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                Open Responsible AI Audit &amp; Guardrail Tester
-              </button>
-            </footer>
+
+                <CaregiverCards
+                  medications={analysis.medications}
+                  questions={analysis.pharmacistQuestions}
+                  language={language}
+                />
+
+                {/* Responsible AI Footer Strip */}
+                <footer className="flex flex-wrap items-start justify-between gap-4 border-t border-[var(--rule-strong)] pt-5 text-xs text-[var(--ink-slate)]">
+                  <div className="flex max-w-xl items-start gap-2">
+                    <Info
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--spruce-deep)]"
+                      aria-hidden="true"
+                    />
+                    <p className="leading-relaxed">{t.disclaimerBanner}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAuditOpen(true)}
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--spruce-deep)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--spruce-deep)] hover:bg-[var(--spruce-soft)]"
+                  >
+                    <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                    Open Responsible AI Audit &amp; Guardrail Tester
+                  </button>
+                </footer>
+              </>
+            )}
           </div>
-        )}
+        </div>
       </main>
 
-      {/* Dedicated 1-Page Print Refrigerator Sheet */}
       <PrintFridgeSheet analysis={analysis} language={language} />
 
-      {/* Slide-over Responsible AI & Provenance Audit Drawer */}
       <ResponsibleAIDrawer
         open={auditOpen}
         onClose={() => setAuditOpen(false)}
@@ -412,7 +345,6 @@ export default function HomePage() {
         geminiApiKey={userGeminiKey}
       />
 
-      {/* Optional BYOK API Settings Modal */}
       <ApiSettingsModal
         open={apiModalOpen}
         onClose={() => setApiModalOpen(false)}

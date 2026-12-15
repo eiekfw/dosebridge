@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Cpu, Database, Clock, FileSearch } from "lucide-react";
+import { CheckCircle2, Clock, Cpu, Database, FileSearch } from "lucide-react";
 import { PipelineStageTelemetry } from "@/lib/types";
 
 interface PipelineTelemetryProps {
@@ -17,60 +17,60 @@ const STAGE_ICONS = {
 export function PipelineTelemetry({ stages }: PipelineTelemetryProps) {
   if (!stages.length) return null;
 
+  const totalMs = stages.reduce((acc, s) => acc + s.durationMs, 0);
+
   return (
     <section
-      aria-label="Neuro-symbolic verification pipeline status"
-      className="no-print rounded-2xl border border-[var(--border-hairline)] bg-white p-4 shadow-xs"
+      aria-label="Neuro-symbolic verification ledger"
+      className="no-print overflow-hidden rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-slip)]"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center justify-between border-b border-[var(--rule-hairline)] px-4 py-3">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-[var(--safe-emerald)]" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-            Neuro-Symbolic Verification Pipeline
+          <CheckCircle2 className="h-4 w-4 text-[var(--verified-sage)]" aria-hidden="true" />
+          <h2 className="text-xs font-bold text-[var(--ink-obsidian)]">
+            Verification Trail
           </h2>
         </div>
-        <span className="tabular-nums text-xs text-[var(--ink-muted)]">
-          Total runtime:{" "}
-          {stages.reduce((acc, s) => acc + s.durationMs, 0)} ms
+        <span className="tabular-nums text-[11px] font-semibold text-[var(--ink-muted)]">
+          {totalMs} ms total
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="divide-y divide-[var(--rule-hairline)] px-4">
         {stages.map((stage) => {
           const Icon = STAGE_ICONS[stage.stage];
           const isLive = stage.status === "live";
           return (
-            <div
-              key={stage.stage}
-              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-3"
-            >
+            <li key={stage.stage} className="py-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <Icon className="h-4 w-4 text-[var(--clinical-teal)]" aria-hidden="true" />
-                  <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                  <Icon className="h-3.5 w-3.5 text-[var(--spruce-deep)]" aria-hidden="true" />
+                  <span className="text-xs font-bold text-[var(--ink-obsidian)]">
                     {stage.label}
                   </span>
                 </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    isLive
-                      ? "bg-[var(--safe-emerald-soft)] text-[var(--safe-emerald)]"
-                      : "bg-[var(--caution-amber-soft)] text-[var(--caution-amber)]"
-                  }`}
-                >
-                  {isLive ? "Live" : "Local"}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="tabular-nums text-[11px] text-[var(--ink-muted)]">
+                    {stage.durationMs} ms
+                  </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      isLive
+                        ? "bg-[var(--verified-sage-soft)] text-[var(--verified-sage)]"
+                        : "bg-[var(--rx-amber-soft)] text-[var(--rx-amber)]"
+                    }`}
+                  >
+                    {isLive ? "Live" : "Local"}
+                  </span>
+                </div>
               </div>
-              <p className="mt-1.5 text-xs leading-snug text-[var(--ink-secondary)]">
+              <p className="mt-1 text-[11px] leading-snug text-[var(--ink-slate)]">
                 {stage.detail}
               </p>
-              <p className="tabular-nums mt-1 text-[11px] text-[var(--ink-muted)]">
-                {stage.durationMs} ms
-              </p>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </section>
   );
 }
