@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  --surface-paper: #F6F9FB;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #EDF4F8;
+  --border-hairline: #D6E3EC;
+  --ink-primary: #0F1D2B;
+  --ink-secondary: #475B6D;
+  --ink-muted: #5F7386;
+  --clinical-teal: #0B6E75;
+  --clinical-teal-hover: #085960;
+  --clinical-teal-soft: #E6F4F5;
+  --alert-crimson: #C2273B;
+  --alert-crimson-soft: #FDF0F2;
+  --caution-amber: #B45309;
+  --caution-amber-soft: #FEF6E7;
+  --safe-emerald: #157347;
+  --safe-emerald-soft: #EAF7F0;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-figtree), var(--font-noto-sans), var(--font-noto-tc), system-ui,
+      -apple-system, sans-serif;
+    color: var(--ink-primary);
+    background-color: var(--surface-paper);
+  }
+
+  button,
+  a,
+  select,
+  input[type="time"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--clinical-teal);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print-only 1-page refrigerator medication schedule */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
