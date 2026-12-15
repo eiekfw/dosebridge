@@ -1,9 +1,11 @@
 # DoseBridge — Neuro-Symbolic Medication Safety & 24-Hour Schedule Copilot
 
-> **Built for SLAY HACKS 2026** · *Build Bold. Think Beyond. Create with AI.*
-> **Live Demo (Zero Login)**: [https://dosebridge.vercel.app](https://dosebridge.vercel.app) · **GitHub**: [https://github.com/eiekfw/dosebridge](https://github.com/eiekfw/dosebridge)
+> **Built for SLAY HACKS 2026** · *Build Bold. Think Beyond. Create with AI.*  
+> **Live Demo (Zero Login)**: [https://dosebridge.vercel.app](https://dosebridge.vercel.app) · **YouTube Demo (1080p)**: [https://youtu.be/yPF5Pyy3ogE](https://youtu.be/yPF5Pyy3ogE) · **Pitch Deck PDF**: [DoseBridge_SLAY_HACKS_2026_Pitch_Deck.pdf](submission_assets/DoseBridge_SLAY_HACKS_2026_Pitch_Deck.pdf)
 
-**DoseBridge** is a neuro-symbolic medication safety and daily scheduling assistant for patients, older adults, and family caregivers. Instead of trusting a standalone LLM to guess clinical drug interactions (which risks dangerous hallucinations), DoseBridge pairs **Gemini 2.5 Flash Multimodal Vision & Extraction** with **live deterministic verification against NIH RxNorm (`rxnav.nlm.nih.gov`) and OpenFDA Official Drug Labels (`api.fda.gov`)** and a **constraint-solving 24-hour circadian dosing scheduler**.
+![DoseBridge Cover](submission_assets/00_cover_thumbnail.png)
+
+**DoseBridge** is a neuro-symbolic medication safety and daily scheduling assistant for patients, older adults, and family caregivers. Instead of trusting a standalone LLM to guess clinical drug interactions (which risks dangerous hallucinations), DoseBridge pairs **Gemini 3.5 Flash Lite Multimodal Vision & Extraction** with **live deterministic verification against NIH RxNorm (`rxnav.nlm.nih.gov`) and OpenFDA Official Drug Labels (`api.fda.gov`)** plus a **constraint-solving 24-hour circadian dosing scheduler**.
 
 ---
 
@@ -18,13 +20,13 @@ Over **1.3 million emergency department visits** occur every year in the US from
 
 ---
 
-## How DoseBridge Works (4-Stage Neuro-Symbolic Architecture)
+## 4-Stage Neuro-Symbolic Architecture
 
 ```text
 [Pill Bottle Photo / Discharge Text / Manual Regimen]
                          │
                          ▼
-  Stage 1: AI Multimodal Extraction (Gemini 2.5 Flash)
+  Stage 1: AI Multimodal Extraction (Gemini 3.5 Flash Lite)
            • Structured JSON + per-field legibility confidence scores
            • Zero-friction deterministic parser fallback when offline/no key
                          │
@@ -43,20 +45,48 @@ Over **1.3 million emergency department visits** occur every year in the US from
   Stage 4: Deterministic 24-Hour Circadian Constraint Solver
            • Maps doses across Wake, Breakfast, Lunch, Dinner, and Bedtime
            • Automatically shifts flexible doses to enforce ≥ 4h separation gaps
-           • Renders interactive SVG Circadian Dosing Arc + 1-Page Printable Fridge Sheet
+           • Renders interactive 2D lane-packed SVG Dosing Arc + Printable Fridge Sheet
 ```
 
 ---
 
-## Key Features
+## Product Tour
 
-- **Zero-Friction Instant Demo**: Opens straight into 3 realistic, live-verified clinical scenarios with **zero login** and **zero required API keys** (NIH RxNorm + OpenFDA run live automatically).
-- **Multimodal Pill Bottle & Discharge Scanner**: Upload or snap a photo of pill bottles or discharge instructions using **Gemini 2.5 Flash Vision** (via server `GEMINI_API_KEY` or browser-only BYOK session key).
-- **Arbitrary Drug Verification**: Add *any* FDA-approved medication (e.g., `Clopidogrel` + `Omeprazole`) and DoseBridge queries live OpenFDA drug labels in real time.
-- **Interactive 24-Hour Circadian Dosing Arc**: Custom SVG timeline with visual **Separation Bridges** (`✓ 6.0h gap · ≥ 4h safe`). Adjust Wake, Breakfast, Lunch, Dinner, or Bedtime and watch the constraint solver re-compute the entire day instantaneously.
-- **Multilingual Large-Print Caregiver Cards (`English`, `繁體中文`, `Español`)**: Plain-language "What it's for / How to take / Watch out for" cards + tailored **"Questions for Your Doctor or Pharmacist"** checklist.
-- **1-Page Print-Ready Fridge Sheet**: Built-in `@media print` stylesheet turns the verified schedule, alerts, and pharmacist questions into a crisp refrigerator printout.
-- **Responsible AI & Provenance Audit Drawer**: Live session provenance ledger + an interactive **Clinical Guardrail Tester** demonstrating deterministic refusal of unsafe requests (stopping prescriptions, changing doses, emergency triage).
+| Interactive 24-Hour Circadian Dosing Arc | Responsible AI & Clinical Guardrail Drawer |
+| :---: | :---: |
+| ![24-Hour Circadian Timeline](submission_assets/02_circadian_24h_timeline.png) | ![Responsible AI Guardrail Drawer](submission_assets/04_responsible_ai_guardrail.png) |
+
+### Highlights
+- **Zero-Friction Instant Demo**: Opens straight into 3 realistic, live-verified clinical scenarios with **zero login** and live NIH RxNorm + OpenFDA + Gemini 3.5 Flash Lite verification.
+- **Multimodal Pill Bottle & Discharge Scanner**: Upload or snap a photo of pill bottles or paste discharge text for structured JSON extraction with per-field confidence meters.
+- **Arbitrary FDA Drug Verification**: Add *any* FDA-approved drug pair (e.g., `Clopidogrel` + `Omeprazole`) to trigger live OpenFDA `drug_interactions` label scanning.
+- **Interactive 24-Hour Circadian Dosing Arc**: Custom 2D lane-packed SVG timeline with visual **Separation Bridges** (`✓ 6h gap · ≥ 4h safe`). Customize Wake, Breakfast, Lunch, Dinner, or Bedtime and watch the constraint solver re-solve instantaneously.
+- **Full 3-Language Caregiver Support (`English`, `繁體中文`, `Español`)**: Large-print prescription bottle cards, locale-accurate time selectors, tear-off pharmacist consultation slip, and a **1-page print-ready fridge sheet**.
+- **Built-in Responsible AI & Clinical Guardrail Tester**: Deterministically blocks unsafe requests (stopping prescriptions, changing doses, emergency triage) *before* any LLM call executes.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── analyze/route.ts          # 4-stage neuro-symbolic verification endpoint
+│   │   │   ├── extract-image/route.ts    # Gemini 3.5 Flash Lite multimodal vision endpoint
+│   │   │   └── guardrail-check/route.ts  # Deterministic pre-LLM clinical safety gate
+│   │   ├── globals.css                   # Swiss Apothecary × Rx Dossier design tokens & print CSS
+│   │   ├── layout.tsx                    # Newsreader + Plus Jakarta Sans + Noto Sans TC
+│   │   └── page.tsx                      # Asymmetric 2-column Clinical Dossier workbench
+│   ├── components/                       # Modular UI components (Circadian SVG, Bottle Cards, Audit Drawer)
+│   ├── lib/                              # Core engine (rxnav-openfda, scheduler, guardrails, gemini, i18n)
+│   └── __tests__/engine.test.ts          # Vitest unit test suite
+├── submission_assets/                    # 1080p cover, 4 HD screenshots & Pitch Deck PDF
+├── docs/                                 # Hackathon submission copy & workspace brief
+├── LICENSE                               # MIT License
+└── README.md
+```
 
 ---
 
@@ -97,7 +127,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS v4
-- **AI / Multimodal**: Google Gemini 2.5 Flash (`@google/genai`) with structured JSON schema output
+- **AI / Multimodal**: Google Gemini 3.5 Flash Lite (`@google/genai`) with structured JSON schema output
 - **Live Clinical Data APIs**: NIH NLM RxNorm REST API (`rxnav.nlm.nih.gov`) & FDA OpenFDA Drug Labeling API (`api.fda.gov`)
 - **Validation & Testing**: Zod + Vitest
-- **Design & Accessibility**: WCAG AA/AAA high-contrast clinical daylight palette, Figtree + Noto Sans + Noto Sans TC typography, keyboard focus rings, reduced-motion support, and `@media print` care plan.
+- **Design & Accessibility**: Swiss Apothecary × Rx Dossier visual system (`Newsreader` + `Plus Jakarta Sans` + `Noto Sans TC`), WCAG AA/AAA contrast, keyboard focus rings, reduced-motion support, and `@media print` care plan.
