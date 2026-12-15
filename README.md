@@ -1,6 +1,7 @@
 # DoseBridge — Neuro-Symbolic Medication Safety & 24-Hour Schedule Copilot
 
 > **Built for SLAY HACKS 2026** · *Build Bold. Think Beyond. Create with AI.*
+> **Live Demo (Zero Login)**: [https://dosebridge.vercel.app](https://dosebridge.vercel.app) · **GitHub**: [https://github.com/eiekfw/dosebridge](https://github.com/eiekfw/dosebridge)
 
 **DoseBridge** is a neuro-symbolic medication safety and daily scheduling assistant for patients, older adults, and family caregivers. Instead of trusting a standalone LLM to guess clinical drug interactions (which risks dangerous hallucinations), DoseBridge pairs **Gemini 2.5 Flash Multimodal Vision & Extraction** with **live deterministic verification against NIH RxNorm (`rxnav.nlm.nih.gov`) and OpenFDA Official Drug Labels (`api.fda.gov`)** and a **constraint-solving 24-hour circadian dosing scheduler**.
 
@@ -72,8 +73,8 @@ Over **1.3 million emergency department visits** occur every year in the US from
 
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
-cd SLAY-Hacks-2026
+git clone https://github.com/eiekfw/dosebridge.git
+cd dosebridge
 
 # 2. Install dependencies
 npm install
