@@ -65,7 +65,7 @@ export function ApiSettingsModal({
           </div>
 
           <div className="rounded-lg border border-[var(--rule-hairline)] bg-[var(--paper-slip)] p-3 text-xs text-[var(--ink-slate)]">
-            <strong>Gemini 2.5 Flash Status: </strong>
+            <strong>Gemini 3.5 Flash Lite Status: </strong>
             {serverHasKey
               ? "Server key active — multimodal pill-bottle scanning & AI parsing enabled."
               : userKey

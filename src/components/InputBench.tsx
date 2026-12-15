@@ -388,7 +388,7 @@ export function InputBench({
                 Snap or drop pill bottles
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[var(--ink-slate)]">
-                Gemini 2.5 Flash reads label text with confidence scores, then verifies live via OpenFDA.
+                Gemini 3.5 Flash Lite reads label text with confidence scores, then verifies live via OpenFDA.
               </p>
             </div>
             <p className="text-[11px] leading-snug text-[var(--ink-muted)]">

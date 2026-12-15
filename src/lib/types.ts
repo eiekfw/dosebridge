@@ -136,7 +136,7 @@ export interface ProvenanceBreakdown {
   openFdaVerifiedCount: number;
   deterministicRulesFired: number;
   aiGeneratedFields: number;
-  extractionEngine: "gemini-2.5-flash" | "deterministic-parser" | "direct-input";
+  extractionEngine: "gemini-3.5-flash-lite" | "deterministic-parser" | "direct-input";
   privacyGuarantee: string;
 }
 

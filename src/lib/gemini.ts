@@ -5,9 +5,11 @@ import { MedicationFrequency, MedicationInput, SupportedLanguage } from "./types
 export interface ExtractionResult {
   medications: MedicationInput[];
   lifestyleFactors: string[];
-  engine: "gemini-2.5-flash" | "deterministic-parser";
+  engine: "gemini-3.5-flash-lite" | "deterministic-parser";
   notes?: string;
 }
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
 const VALID_FREQUENCIES: MedicationFrequency[] = [
   "once-daily-morning",
@@ -179,7 +181,7 @@ export async function extractMedicationsFromText(
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: [
         {
           role: "user",
@@ -240,7 +242,7 @@ export async function extractMedicationsFromText(
     return {
       medications: meds,
       lifestyleFactors: (parsed.lifestyleFactors ?? []).map((s) => s.toLowerCase().trim()),
-      engine: "gemini-2.5-flash",
+      engine: "gemini-3.5-flash-lite",
     };
   } catch {
     return deterministicParseText(rawText);
@@ -325,7 +327,7 @@ export async function extractMedicationsFromImage(
   return {
     medications,
     lifestyleFactors: (parsed.lifestyleFactors ?? []).map((s) => s.toLowerCase().trim()),
-    engine: "gemini-2.5-flash",
+    engine: "gemini-3.5-flash-lite",
   };
 }
 
@@ -343,7 +345,7 @@ export async function generateEducationalAnswerWithGemini(
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: [
         {
           role: "user",

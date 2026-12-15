@@ -49,16 +49,16 @@ export async function POST(req: NextRequest) {
       medications: extraction.medications,
       lifestyleFactors: extraction.lifestyleFactors,
       anchorTimes: parsed.data.anchorTimes,
-      patientContext: "Extracted from uploaded pill bottle / discharge photo via Gemini 2.5 Flash Vision",
+      patientContext: "Extracted from uploaded pill bottle / discharge photo via Gemini 3.5 Flash Lite Vision",
       geminiApiKey: byokKey,
     });
 
     // Reflect live Gemini Vision in Stage 1 telemetry
     if (analysis.pipelineTelemetry[0]) {
       analysis.pipelineTelemetry[0].status = "live";
-      analysis.pipelineTelemetry[0].detail = `Gemini 2.5 Flash Vision read ${extraction.medications.length} medication(s) from photo`;
+      analysis.pipelineTelemetry[0].detail = `Gemini 3.5 Flash Lite Vision read ${extraction.medications.length} medication(s) from photo`;
     }
-    analysis.provenance.extractionEngine = "gemini-2.5-flash";
+    analysis.provenance.extractionEngine = "gemini-3.5-flash-lite";
     analysis.provenance.aiGeneratedFields = extraction.medications.length;
 
     return NextResponse.json(analysis);

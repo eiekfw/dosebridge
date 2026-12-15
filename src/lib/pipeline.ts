@@ -41,7 +41,7 @@ export async function runNeuroSymbolicPipeline(
   let lifestyleFactors = new Set<string>(
     (payload.lifestyleFactors ?? []).map((f) => f.toLowerCase().trim()).filter(Boolean)
   );
-  let extractionEngine: "gemini-2.5-flash" | "deterministic-parser" | "direct-input" = "direct-input";
+  let extractionEngine: "gemini-3.5-flash-lite" | "deterministic-parser" | "direct-input" = "direct-input";
 
   if (rawMeds.length === 0 && payload.rawText?.trim()) {
     const extracted = await extractMedicationsFromText(payload.rawText, payload.geminiApiKey);
@@ -57,11 +57,11 @@ export async function runNeuroSymbolicPipeline(
   telemetry.push({
     stage: "extraction",
     label: "1. AI Medication Extraction",
-    status: extractionEngine === "gemini-2.5-flash" ? "live" : "fallback",
+    status: extractionEngine === "gemini-3.5-flash-lite" ? "live" : "fallback",
     durationMs: Date.now() - t1,
     detail:
-      extractionEngine === "gemini-2.5-flash"
-        ? `Gemini 2.5 Flash extracted ${rawMeds.length} medication(s)`
+      extractionEngine === "gemini-3.5-flash-lite"
+        ? `Gemini 3.5 Flash Lite extracted ${rawMeds.length} medication(s)`
         : extractionEngine === "direct-input"
         ? `Structured intake loaded ${rawMeds.length} medication(s)`
         : `Deterministic clinical parser extracted ${rawMeds.length} medication(s)`,
@@ -385,7 +385,7 @@ export async function runNeuroSymbolicPipeline(
       nihRxnormVerifiedCount: rxVerifiedCount,
       openFdaVerifiedCount: fdaVerifiedCount,
       deterministicRulesFired: alerts.length,
-      aiGeneratedFields: extractionEngine === "gemini-2.5-flash" ? rawMeds.length : 0,
+      aiGeneratedFields: extractionEngine === "gemini-3.5-flash-lite" ? rawMeds.length : 0,
       extractionEngine,
       privacyGuarantee:
         "Zero-storage session: medication lists and pill-bottle photos are processed in-memory only and never saved to any database.",

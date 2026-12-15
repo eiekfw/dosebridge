@@ -29,3 +29,8 @@ pnpm-debug.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Submission video binaries (too large for git)
+submission_assets/*.mp4
+submission_assets/*.webm
+submission_assets/_tmp/
