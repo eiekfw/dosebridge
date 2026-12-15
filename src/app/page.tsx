@@ -119,7 +119,7 @@ export default function HomePage() {
       meds: initialScenario.medications,
       lifestyle: initialScenario.lifestyleFactors,
       anchorOverride: initialScenario.defaultAnchors,
-      context: initialScenario.patientProfile,
+      context: initialScenario.patientProfile[language],
       keyOverride: saved,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,7 +135,7 @@ export default function HomePage() {
       meds: sc.medications,
       lifestyle: sc.lifestyleFactors,
       anchorOverride: sc.defaultAnchors,
-      context: sc.patientProfile,
+      context: sc.patientProfile[language],
     });
   };
 
@@ -276,7 +276,9 @@ export default function HomePage() {
               onUploadPhoto={handleUploadPhoto}
             />
 
-            {analysis && <PipelineTelemetry stages={analysis.pipelineTelemetry} />}
+            {analysis && (
+              <PipelineTelemetry stages={analysis.pipelineTelemetry} language={language} />
+            )}
           </aside>
 
           {/* Right Editorial Canvas (8 cols): Consult Alerts -> Circadian Arc -> Bottle Labels -> Tear-Off Slip */}
@@ -286,9 +288,7 @@ export default function HomePage() {
                 <p className="font-editorial text-xl font-semibold text-[var(--spruce-deep)]">
                   {t.analyzingBtn}
                 </p>
-                <p className="mt-1 text-sm text-[var(--ink-slate)]">
-                  Resolving RxCUI codes via rxnav.nlm.nih.gov and fetching official OpenFDA drug labels…
-                </p>
+                <p className="mt-1 text-sm text-[var(--ink-slate)]">{t.loadingSub}</p>
               </div>
             )}
 
@@ -325,7 +325,7 @@ export default function HomePage() {
                     className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--spruce-deep)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--spruce-deep)] hover:bg-[var(--spruce-soft)]"
                   >
                     <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                    Open Responsible AI Audit &amp; Guardrail Tester
+                    {t.openAuditFooterBtn}
                   </button>
                 </footer>
               </>
@@ -350,6 +350,7 @@ export default function HomePage() {
         onClose={() => setApiModalOpen(false)}
         serverHasKey={serverHasKey}
         userKey={userGeminiKey}
+        language={language}
         onSaveKey={handleSaveApiKey}
       />
     </div>

@@ -11,22 +11,13 @@ import {
   Database,
   FileCheck2,
 } from "lucide-react";
-import { ProvenanceSource, SafetyAlert, SupportedLanguage } from "@/lib/types";
+import { SafetyAlert, SupportedLanguage } from "@/lib/types";
 import { UI_STRINGS } from "@/lib/i18n";
 
 interface SafetyAlertsPanelProps {
   alerts: SafetyAlert[];
   language: SupportedLanguage;
 }
-
-const PROVENANCE_LABELS: Record<ProvenanceSource, string> = {
-  "openfda-label": "Verified via OpenFDA Label",
-  "nih-rxnorm": "NIH RxNorm RxCUI",
-  "clinical-rule-engine": "Clinical Rule Engine",
-  "gemini-ai": "Gemini AI Synthesis",
-  "deterministic-parser": "Deterministic Parser",
-  "constraint-solver": "24h Constraint Solver",
-};
 
 export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) {
   const t = UI_STRINGS[language];
@@ -42,17 +33,16 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
           >
             {t.alertsTitle}
           </h2>
-          <p className="text-xs text-[var(--ink-slate)]">
-            Grounded in verbatim OpenFDA drug labels and deterministic pharmacology rules
-          </p>
+          <p className="text-xs text-[var(--ink-slate)]">{t.alertsSubtitle}</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-bold">
           <span className="rounded-md bg-[var(--signal-crimson-soft)] px-2.5 py-1 text-[var(--signal-crimson)]">
-            {alerts.filter((a) => a.severity === "critical").length} Critical
+            {t.criticalBadgeCount(alerts.filter((a) => a.severity === "critical").length)}
           </span>
           <span className="rounded-md bg-[var(--rx-amber-soft)] px-2.5 py-1 text-[var(--rx-amber)]">
-            {alerts.filter((a) => a.severity === "timing" || a.severity === "moderate").length}{" "}
-            Timing / Moderate
+            {t.timingModerateCount(
+              alerts.filter((a) => a.severity === "timing" || a.severity === "moderate").length
+            )}
           </span>
         </div>
       </div>
@@ -94,10 +84,12 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
               : AlertTriangle;
 
             const severityLabel = isCritical
-              ? "Critical Safety Conflict"
+              ? t.severityLabels.critical
               : isTiming
-              ? `Timing Gap (≥ ${alert.minSeparationHours ?? 4}h)`
-              : "Moderate Caution";
+              ? t.severityLabels.timing(alert.minSeparationHours ?? 4)
+              : t.severityLabels.moderate;
+
+            const displayTitle = alert.titleI18n?.[language] ?? alert.title;
 
             return (
               <article
@@ -124,7 +116,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                         ))}
                       </div>
                       <h3 className="font-editorial text-xl font-semibold text-[var(--ink-obsidian)]">
-                        {alert.title}
+                        {displayTitle}
                       </h3>
                     </div>
 
@@ -134,7 +126,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                       aria-expanded={isExpanded}
                       className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--rule-hairline)] bg-[var(--paper-slip)] px-3 py-1.5 text-xs font-bold text-[var(--ink-slate)] transition-colors hover:border-[var(--rule-strong)] hover:text-[var(--ink-obsidian)]"
                     >
-                      <span>{isExpanded ? "Hide FDA proof" : "Inspect FDA proof"}</span>
+                      <span>{isExpanded ? t.hideFdaProof : t.inspectFdaProof}</span>
                       {isExpanded ? (
                         <ChevronUp className="h-3.5 w-3.5" />
                       ) : (
@@ -150,7 +142,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                   {/* Recommended clinical next step */}
                   <div className="mt-3.5 rounded-lg border border-[var(--rule-hairline)] bg-[var(--paper-slip)] px-4 py-3">
                     <p className="text-xs font-bold text-[var(--spruce-deep)]">
-                      Recommended next step
+                      {t.recommendedNextStep}
                     </p>
                     <p className="mt-0.5 text-sm leading-relaxed text-[var(--ink-slate)]">
                       {alert.actionableStep[language]}
@@ -169,7 +161,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                         ) : (
                           <Database className="h-3 w-3 text-[var(--spruce-deep)]" />
                         )}
-                        {PROVENANCE_LABELS[src]}
+                        {t.provenanceLabels[src]}
                       </span>
                     ))}
                   </div>
@@ -179,7 +171,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                   <div className="space-y-3 border-t border-[var(--rule-hairline)] bg-[var(--paper-slip)] px-5 py-4">
                     <div>
                       <p className="text-xs font-bold text-[var(--ink-slate)]">
-                        Pharmacological mechanism
+                        {t.mechanismLabel}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-[var(--ink-obsidian)]">
                         {alert.mechanism}
@@ -190,7 +182,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                       <div className="rounded-lg border border-[var(--verified-sage)]/30 bg-white p-3.5">
                         <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--verified-sage)]">
                           <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Verbatim OpenFDA Drug Label Excerpt ({alert.citationLabel})
+                          {t.verbatimFdaLabel} ({alert.citationLabel})
                         </p>
                         <blockquote className="mt-2 border-l-2 border-[var(--verified-sage)] pl-3 text-xs italic leading-relaxed text-[var(--ink-slate)]">
                           &ldquo;{alert.fdaQuote}&rdquo;
@@ -198,7 +190,7 @@ export function SafetyAlertsPanel({ alerts, language }: SafetyAlertsPanelProps) 
                       </div>
                     ) : (
                       <p className="text-xs text-[var(--ink-muted)]">
-                        Source reference: {alert.citationLabel}
+                        {t.sourceRefLabel}: {alert.citationLabel}
                       </p>
                     )}
                   </div>

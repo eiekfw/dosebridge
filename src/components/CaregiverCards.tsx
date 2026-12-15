@@ -41,13 +41,9 @@ export function CaregiverCards({
             >
               {t.caregiverTitle}
             </h2>
-            <p className="text-xs text-[var(--ink-slate)]">
-              Large-print pharmacy bottle labels in English, 繁體中文, and Español
-            </p>
+            <p className="text-xs text-[var(--ink-slate)]">{t.caregiverSubtitle}</p>
           </div>
-          <span className="text-xs font-semibold text-[var(--ink-muted)]">
-            Spruce cap = Prescription · Amber cap = OTC / Supplement
-          </span>
+          <span className="text-xs font-semibold text-[var(--ink-muted)]">{t.capLegend}</span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -90,7 +86,7 @@ export function CaregiverCards({
                         RxCUI {med.rxcui}
                       </span>
                     ) : (
-                      <span className="text-[var(--ink-muted)]">RxNorm pending</span>
+                      <span className="text-[var(--ink-muted)]">{t.rxnormPending}</span>
                     )}
                     {med.openfdaStatus === "verified" && med.fdaLabelUrl && (
                       <a
@@ -100,13 +96,13 @@ export function CaregiverCards({
                         className="inline-flex items-center gap-1 font-bold text-[var(--verified-sage)] hover:underline"
                       >
                         <FileCheck2 className="h-3 w-3" aria-hidden="true" />
-                        OpenFDA Label
+                        {t.openFdaLabelLink}
                         <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                       </a>
                     )}
                   </div>
                   <span className="tabular-nums font-medium text-[var(--ink-muted)]">
-                    Confidence {confPct}%
+                    {t.confidenceLabel(confPct)}
                   </span>
                 </div>
 
@@ -140,7 +136,7 @@ export function CaregiverCards({
 
                 {med.boxedWarningExcerpt && (
                   <div className="border-t border-[var(--signal-crimson)]/25 bg-[var(--signal-crimson-soft)] px-4 py-2.5 text-xs leading-snug text-[var(--signal-crimson)]">
-                    <span className="font-bold">FDA Boxed Warning: </span>
+                    <span className="font-bold">{t.fdaBoxedLabel}: </span>
                     {med.boxedWarningExcerpt.slice(0, 140)}…
                   </div>
                 )}
@@ -151,17 +147,20 @@ export function CaregiverCards({
       </section>
 
       {/* Perforated Tear-Off Pharmacist Consultation Slip */}
-      <section aria-labelledby="pharmacist-heading" className="overflow-hidden rounded-xl border border-[var(--rule-strong)] bg-[var(--paper-slip)]">
-        <div className="flex items-center justify-between gap-2 bg-[var(--paper-inset)] px-5 py-2.5 text-xs font-semibold text-[var(--ink-slate)]">
+      <section
+        aria-labelledby="pharmacist-heading"
+        className="overflow-hidden rounded-xl border border-[var(--rule-strong)] bg-[var(--paper-slip)]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--paper-inset)] px-5 py-2.5 text-xs font-semibold text-[var(--ink-slate)]">
           <div className="flex items-center gap-1.5">
             <Scissors className="h-3.5 w-3.5 text-[var(--rx-amber)]" aria-hidden="true" />
-            <span>Tear-off Pharmacy Counter Consultation Slip</span>
+            <span>{t.tearOffTitle}</span>
           </div>
-          <span>Bring to your pharmacist or next clinic visit</span>
+          <span>{t.tearOffSubtitle}</span>
         </div>
         <div className="rx-perforation" aria-hidden="true" />
 
-        <div className="p-5 sm:p-6 space-y-4">
+        <div className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <Stethoscope className="h-5 w-5 text-[var(--spruce-deep)]" aria-hidden="true" />
             <h2
@@ -201,8 +200,8 @@ export function CaregiverCards({
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${prioColor}`}>
-                          {q.priority}
+                        <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${prioColor}`}>
+                          {t.priorityLabels[q.priority]}
                         </span>
                         <span className="text-xs font-semibold text-[var(--ink-muted)]">
                           {q.relatedMeds.join(" + ")}

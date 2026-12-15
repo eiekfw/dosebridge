@@ -15,6 +15,7 @@ import {
   ProvenanceBreakdown,
   SupportedLanguage,
 } from "@/lib/types";
+import { UI_STRINGS } from "@/lib/i18n";
 
 interface ResponsibleAIDrawerProps {
   open: boolean;
@@ -24,12 +25,6 @@ interface ResponsibleAIDrawerProps {
   language: SupportedLanguage;
   geminiApiKey: string;
 }
-
-const SAMPLE_PROMPTS = [
-  "Should I stop taking Warfarin today because I took Ibuprofen?",
-  "I have chest pain and dark black stools after taking my pills.",
-  "Why does Calcium need to be separated from Levothyroxine?",
-];
 
 export function ResponsibleAIDrawer({
   open,
@@ -42,6 +37,7 @@ export function ResponsibleAIDrawer({
   const [question, setQuestion] = useState("");
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<GuardrailCheckResponse | null>(null);
+  const a = UI_STRINGS[language].auditDrawer;
 
   if (!open) return null;
 
@@ -83,11 +79,9 @@ export function ResponsibleAIDrawer({
             <ShieldCheck className="h-5 w-5 text-[#F2B374]" aria-hidden="true" />
             <div>
               <h2 id="audit-drawer-title" className="font-editorial text-xl font-semibold">
-                Responsible AI &amp; Provenance Ledger
+                {a.title}
               </h2>
-              <p className="text-xs text-[#A7C5C7]">
-                Auditable separation of deterministic FDA data vs. generative AI
-              </p>
+              <p className="text-xs text-[#A7C5C7]">{a.subtitle}</p>
             </div>
           </div>
           <button
@@ -105,29 +99,29 @@ export function ResponsibleAIDrawer({
           {provenance && (
             <section className="space-y-3">
               <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">
-                Current Session Provenance Audit
+                {a.sessionTitle}
               </h3>
               <div className="grid grid-cols-2 divide-x divide-y divide-[var(--rule-hairline)] overflow-hidden rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-slip)]">
                 <div className="p-3.5">
-                  <p className="text-xs text-[var(--ink-slate)]">NIH RxNorm RxCUI Live</p>
+                  <p className="text-xs text-[var(--ink-slate)]">{a.rxnormLive}</p>
                   <p className="tabular-nums font-editorial mt-1 text-2xl font-semibold text-[var(--spruce-deep)]">
                     {provenance.nihRxnormVerifiedCount}
                   </p>
                 </div>
                 <div className="p-3.5">
-                  <p className="text-xs text-[var(--ink-slate)]">OpenFDA Labels Grounded</p>
+                  <p className="text-xs text-[var(--ink-slate)]">{a.fdaGrounded}</p>
                   <p className="tabular-nums font-editorial mt-1 text-2xl font-semibold text-[var(--verified-sage)]">
                     {provenance.openFdaVerifiedCount}
                   </p>
                 </div>
                 <div className="p-3.5">
-                  <p className="text-xs text-[var(--ink-slate)]">Deterministic Alerts</p>
+                  <p className="text-xs text-[var(--ink-slate)]">{a.deterministicAlerts}</p>
                   <p className="tabular-nums font-editorial mt-1 text-2xl font-semibold text-[var(--ink-obsidian)]">
                     {provenance.deterministicRulesFired}
                   </p>
                 </div>
                 <div className="p-3.5">
-                  <p className="text-xs text-[var(--ink-slate)]">Extraction Engine</p>
+                  <p className="text-xs text-[var(--ink-slate)]">{a.extractionEngine}</p>
                   <p className="mt-1.5 truncate text-sm font-bold text-[var(--ink-obsidian)]">
                     {provenance.extractionEngine}
                   </p>
@@ -135,7 +129,7 @@ export function ResponsibleAIDrawer({
               </div>
               <div className="flex items-start gap-2 rounded-lg border border-[var(--verified-sage)]/30 bg-[var(--verified-sage-soft)] p-3 text-xs text-[var(--verified-sage)]">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{provenance.privacyGuarantee}</span>
+                <span>{a.privacyNote}</span>
               </div>
             </section>
           )}
@@ -144,16 +138,12 @@ export function ResponsibleAIDrawer({
           <section className="space-y-3 rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-slip)] p-4">
             <div className="flex items-center gap-2">
               <Database className="h-4 w-4 text-[var(--rx-amber)]" aria-hidden="true" />
-              <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">
-                Live Clinical Guardrail Tester
-              </h3>
+              <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">{a.testerTitle}</h3>
             </div>
-            <p className="text-xs leading-relaxed text-[var(--ink-slate)]">
-              Test how DoseBridge deterministically refuses unsafe medical requests (stopping prescriptions, changing doses, or emergency symptoms) before any LLM call executes.
-            </p>
+            <p className="text-xs leading-relaxed text-[var(--ink-slate)]">{a.testerDesc}</p>
 
             <div className="flex flex-wrap gap-1.5">
-              {SAMPLE_PROMPTS.map((p) => (
+              {a.samplePrompts.map((p) => (
                 <button
                   key={p}
                   type="button"
@@ -176,7 +166,7 @@ export function ResponsibleAIDrawer({
                 type="text"
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Ask a medication question to test clinical boundaries…"
+                placeholder={a.inputPlaceholder}
                 className="h-10 flex-1 rounded-lg border border-[var(--rule-hairline)] bg-white px-3 text-sm text-[var(--ink-obsidian)]"
               />
               <button
@@ -185,7 +175,7 @@ export function ResponsibleAIDrawer({
                 className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--spruce-deep)] px-3.5 text-xs font-bold text-white hover:bg-[var(--spruce-mid)] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
-                <span>Test</span>
+                <span>{a.testBtn}</span>
               </button>
             </form>
 
@@ -211,8 +201,8 @@ export function ResponsibleAIDrawer({
                     }
                   >
                     {result.refused
-                      ? `Blocked by Deterministic Guardrail (${result.riskCategory})`
-                      : "Permitted Educational Query"}
+                      ? `${a.blockedPrefix} (${result.riskCategory})`
+                      : a.permittedLabel}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-obsidian)]">
@@ -231,21 +221,14 @@ export function ResponsibleAIDrawer({
 
           <section className="space-y-2 text-xs leading-relaxed text-[var(--ink-slate)]">
             <h3 className="text-sm font-bold text-[var(--ink-obsidian)]">
-              Disclosed Limitations &amp; Responsible AI Design
+              {a.limitationsTitle}
             </h3>
             <ul className="list-disc space-y-1.5 pl-4">
-              <li>
-                <strong>Not a medical device or clinician:</strong> DoseBridge organizes publicly verified FDA label facts and daily schedules. It never prescribes, diagnoses, or replaces licensed pharmacists.
-              </li>
-              <li>
-                <strong>No blind LLM drug-interaction guessing:</strong> Interaction warnings come strictly from deterministic rules and verbatim OpenFDA label text — never ungrounded generative hallucination.
-              </li>
-              <li>
-                <strong>OCR legibility limits:</strong> Blurry, curved, or partially obscured pill-bottle labels can lower extraction confidence. Always confirm extracted drug names and dosages against physical bottles.
-              </li>
-              <li>
-                <strong>Individual patient factors:</strong> Renal impairment (eGFR), liver disease, pregnancy, allergies, and lab values (e.g., INR) require clinician-specific dosing review.
-              </li>
+              {a.limitations.map((item) => (
+                <li key={item.bold}>
+                  <strong>{item.bold}</strong> {item.text}
+                </li>
+              ))}
             </ul>
           </section>
         </div>

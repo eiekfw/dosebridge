@@ -6,6 +6,7 @@ import {
   ArrowRightLeft,
   Check,
   CheckCircle2,
+  Clock,
   Coffee,
   Moon,
   Sun,
@@ -19,7 +20,7 @@ import {
   SupportedLanguage,
 } from "@/lib/types";
 import { parseTimeToMinutes } from "@/lib/scheduler";
-import { UI_STRINGS } from "@/lib/i18n";
+import { formatDisplayTime, TIME_PICKER_OPTIONS, UI_STRINGS } from "@/lib/i18n";
 
 interface CircadianTimelineProps {
   schedule: ScheduledDose[];
@@ -38,13 +39,6 @@ function timeToX(mins: number, width: number, padX: number): number {
   const ratio = (clamped - START_MIN) / SPAN;
   return padX + ratio * (width - padX * 2);
 }
-
-const FOOD_BADGE: Record<ScheduledDose["foodInstruction"], string> = {
-  "empty-stomach": "Empty stomach · Water only",
-  "with-food": "Take with meal",
-  bedtime: "Before sleep",
-  any: "With or without food",
-};
 
 export function CircadianTimeline({
   schedule,
@@ -119,11 +113,11 @@ export function CircadianTimeline({
   );
 
   const anchorPoints = [
-    { key: "wake" as const, label: "Wake", mins: parseTimeToMinutes(anchors.wake) },
-    { key: "breakfast" as const, label: "Breakfast", mins: parseTimeToMinutes(anchors.breakfast) },
-    { key: "lunch" as const, label: "Lunch", mins: parseTimeToMinutes(anchors.lunch) },
-    { key: "dinner" as const, label: "Dinner", mins: parseTimeToMinutes(anchors.dinner) },
-    { key: "bedtime" as const, label: "Bedtime", mins: parseTimeToMinutes(anchors.bedtime) },
+    { key: "wake" as const, label: t.anchorLabels.wake, mins: parseTimeToMinutes(anchors.wake) },
+    { key: "breakfast" as const, label: t.anchorLabels.breakfast, mins: parseTimeToMinutes(anchors.breakfast) },
+    { key: "lunch" as const, label: t.anchorLabels.lunch, mins: parseTimeToMinutes(anchors.lunch) },
+    { key: "dinner" as const, label: t.anchorLabels.dinner, mins: parseTimeToMinutes(anchors.dinner) },
+    { key: "bedtime" as const, label: t.anchorLabels.bedtime, mins: parseTimeToMinutes(anchors.bedtime) },
   ];
 
   const periods: Array<{
@@ -153,7 +147,7 @@ export function CircadianTimeline({
         {bridges.length > 0 && (
           <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--verified-sage)]/30 bg-[var(--verified-sage-soft)] px-2.5 py-1 text-xs font-bold text-[var(--verified-sage)]">
             <ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            {bridges.filter((b) => b.satisfied).length}/{bridges.length} absorption gap(s) verified
+            {t.gapsVerified(bridges.filter((b) => b.satisfied).length, bridges.length)}
           </span>
         )}
       </div>
@@ -165,7 +159,7 @@ export function CircadianTimeline({
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
             className="h-auto w-full min-w-[640px]"
             role="img"
-            aria-label="Interactive 24-hour medication dosing timeline with safety separation arcs"
+            aria-label={t.timelineTitle}
           >
             <defs>
               <linearGradient id="apothecaryRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -269,9 +263,9 @@ export function CircadianTimeline({
                     strokeDasharray="5 4"
                   />
                   <rect
-                    x={midX - 92}
+                    x={midX - 96}
                     y={badgeY}
-                    width={184}
+                    width={192}
                     height={24}
                     rx={6}
                     fill={fillBg}
@@ -287,8 +281,8 @@ export function CircadianTimeline({
                     fill={strokeColor}
                   >
                     {bridge.satisfied
-                      ? `✓ ${bridge.actualGapHours}h gap (≥ ${bridge.requiredGapHours}h safe)`
-                      : `⚠ ${bridge.actualGapHours}h gap (need ≥ ${bridge.requiredGapHours}h)`}
+                      ? t.gapSafeSvg(bridge.actualGapHours, bridge.requiredGapHours)
+                      : t.gapUnsafeSvg(bridge.actualGapHours, bridge.requiredGapHours)}
                   </text>
                 </g>
               );
@@ -321,7 +315,7 @@ export function CircadianTimeline({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") setSelectedDoseId(dose.id);
                   }}
-                  aria-label={`${dose.canonicalName} scheduled at ${dose.time}`}
+                  aria-label={`${dose.canonicalName} ${dose.time}`}
                 >
                   <line
                     x1={stemX}
@@ -373,51 +367,73 @@ export function CircadianTimeline({
                   </span>
                 )}
                 <span className="rounded bg-[var(--paper-inset)] px-2 py-0.5 text-xs font-medium text-[var(--ink-slate)]">
-                  {FOOD_BADGE[selectedDose.foodInstruction]}
+                  {t.foodBadges[selectedDose.foodInstruction]}
                 </span>
               </div>
-              {selectedDose.wasShiftedForSafety && selectedDose.shiftReason && (
+              {selectedDose.wasShiftedForSafety && selectedDose.shiftMeta && (
                 <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--rx-amber)]">
                   <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{selectedDose.shiftReason}</span>
+                  <span>
+                    {t.shiftedExplanation(
+                      selectedDose.shiftMeta.originalTime,
+                      selectedDose.time,
+                      selectedDose.shiftMeta.minGapHours,
+                      selectedDose.shiftMeta.referenceMed
+                    )}
+                  </span>
                 </p>
               )}
               {selectedDose.hasCriticalAlert && !selectedDose.wasShiftedForSafety && (
                 <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--signal-crimson)]">
                   <AlertOctagon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Critical interaction flagged — review with pharmacist before taking</span>
+                  <span>{t.criticalReviewBanner}</span>
                 </p>
               )}
             </div>
           )}
         </div>
 
-        {/* Routine Anchor Time Dials */}
+        {/* Locale-Controlled Routine Anchor Time Selectors (zero OS locale leakage!) */}
         <div className="grid grid-cols-2 divide-y divide-[var(--rule-hairline)] border-t border-[var(--rule-hairline)] bg-white sm:grid-cols-5 sm:divide-x sm:divide-y-0">
           {(
             [
-              { key: "wake", label: "Wake up" },
-              { key: "breakfast", label: "Breakfast" },
-              { key: "lunch", label: "Lunch" },
-              { key: "dinner", label: "Dinner" },
-              { key: "bedtime", label: "Bedtime" },
+              { key: "wake", label: t.anchorLabels.wake },
+              { key: "breakfast", label: t.anchorLabels.breakfast },
+              { key: "lunch", label: t.anchorLabels.lunch },
+              { key: "dinner", label: t.anchorLabels.dinner },
+              { key: "bedtime", label: t.anchorLabels.bedtime },
             ] as const
-          ).map(({ key, label }) => (
-            <label key={key} className="flex flex-col px-4 py-2.5 hover:bg-[var(--paper-slip)]">
-              <span className="text-[11px] font-bold text-[var(--ink-muted)]">{label}</span>
-              <input
-                type="time"
-                value={anchors[key]}
-                onChange={(e) =>
-                  onAnchorsChange({
-                    ...anchors,
-                    [key]: e.target.value,
-                  })
-                }
-                className="tabular-nums mt-0.5 bg-transparent text-sm font-bold text-[var(--ink-obsidian)] focus:outline-none"
-              />
-            </label>
-          ))}
+          ).map(({ key, label }) => {
+            const currentVal = anchors[key];
+            const options = TIME_PICKER_OPTIONS.includes(currentVal)
+              ? TIME_PICKER_OPTIONS
+              : [currentVal, ...TIME_PICKER_OPTIONS].sort();
+            return (
+              <label key={key} className="flex flex-col px-4 py-2.5 hover:bg-[var(--paper-slip)]">
+                <span className="flex items-center justify-between text-[11px] font-bold text-[var(--ink-muted)]">
+                  <span>{label}</span>
+                  <Clock className="h-3 w-3 text-[var(--rule-strong)]" aria-hidden="true" />
+                </span>
+                <select
+                  value={currentVal}
+                  aria-label={label}
+                  onChange={(e) =>
+                    onAnchorsChange({
+                      ...anchors,
+                      [key]: e.target.value,
+                    })
+                  }
+                  className="tabular-nums mt-1 w-full bg-transparent text-sm font-bold text-[var(--ink-obsidian)] focus:outline-none"
+                >
+                  {options.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {formatDisplayTime(opt, language)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          })}
         </div>
 
         {/* 5-Period Caregiver Daily Ledger */}
@@ -437,7 +453,7 @@ export function CircadianTimeline({
                 </div>
 
                 {items.length === 0 ? (
-                  <p className="text-[11px] text-[var(--ink-muted)]">Clear window</p>
+                  <p className="text-[11px] text-[var(--ink-muted)]">{t.clearWindow}</p>
                 ) : (
                   <ul className="space-y-2">
                     {items.map((dose) => {
@@ -487,7 +503,7 @@ export function CircadianTimeline({
                               {dose.wasShiftedForSafety && (
                                 <span className="mt-1 inline-flex items-center gap-1 rounded bg-[var(--rx-amber-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--rx-amber)]">
                                   <CheckCircle2 className="h-2.5 w-2.5" />
-                                  Auto-spaced
+                                  {t.autoSpacedBadge}
                                 </span>
                               )}
                             </div>

@@ -49,6 +49,7 @@ export function InputBench({
   onUploadPhoto,
 }: InputBenchProps) {
   const t = UI_STRINGS[language];
+  const c = t.cabinet;
   const [tab, setTab] = useState<"manual" | "paste" | "photo">("manual");
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState("");
@@ -92,7 +93,7 @@ export function InputBench({
 
   return (
     <section
-      aria-label="Medicine cabinet and prescription intake"
+      aria-label={c.title}
       className="no-print overflow-hidden rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-sheet)]"
     >
       {/* Signature Prescription Amber Glass Top Label Strip */}
@@ -100,10 +101,10 @@ export function InputBench({
         <div className="flex items-center gap-2">
           <span className="font-editorial text-lg font-semibold leading-none">Rx</span>
           <span className="h-3.5 w-px bg-white/35" aria-hidden="true" />
-          <h2 className="text-sm font-bold tracking-tight">Medicine Cabinet Slip</h2>
+          <h2 className="text-sm font-bold tracking-tight">{c.title}</h2>
         </div>
         <span className="tabular-nums rounded bg-black/15 px-2 py-0.5 text-xs font-semibold">
-          {medications.length} active
+          {c.activeCount(medications.length)}
         </span>
       </div>
 
@@ -111,13 +112,13 @@ export function InputBench({
       <div
         className="grid grid-cols-3 border-b border-[var(--rule-hairline)] bg-[var(--paper-slip)]"
         role="tablist"
-        aria-label="Medication intake method"
+        aria-label={c.title}
       >
         {(
           [
-            { id: "manual", label: "Cabinet", icon: Pill },
-            { id: "paste", label: "Paste Rx", icon: FileText },
-            { id: "photo", label: "Scan Photo", icon: Camera },
+            { id: "manual", label: c.tabCabinet, icon: Pill },
+            { id: "paste", label: c.tabPaste, icon: FileText },
+            { id: "photo", label: c.tabPhoto, icon: Camera },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
@@ -138,21 +139,18 @@ export function InputBench({
         ))}
       </div>
 
-      <div className="p-4 space-y-4">
+      <div className="space-y-4 p-4">
         {/* TAB 1: Tactile Ruled Medication Ledger */}
         {tab === "manual" && (
           <div className="space-y-4">
             {medications.length === 0 ? (
               <p className="rounded-lg border border-dashed border-[var(--rule-strong)] bg-[var(--paper-slip)] p-4 text-xs text-[var(--ink-slate)]">
-                Cabinet is empty. Select a clinical case slip above or add a medication below.
+                {c.emptyMsg}
               </p>
             ) : (
               <ul className="divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-hairline)]">
                 {medications.map((m) => (
-                  <li
-                    key={m.id}
-                    className="flex items-center justify-between gap-2 py-2.5"
-                  >
+                  <li key={m.id} className="flex items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="truncate text-sm font-bold text-[var(--ink-obsidian)]">
@@ -174,7 +172,7 @@ export function InputBench({
                         </span>
                       </div>
                       <p className="text-xs text-[var(--ink-muted)]">
-                        {m.frequency.replace(/-/g, " ")}
+                        {c.freqLabels[m.frequency]}
                       </p>
                     </div>
                     <button
@@ -198,7 +196,7 @@ export function InputBench({
                 className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--rule-strong)] bg-[var(--paper-slip)] px-3 py-2 text-xs font-bold text-[var(--spruce-deep)] transition-colors hover:border-[var(--spruce-deep)] hover:bg-[var(--spruce-soft)]/50"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Add any FDA drug or OTC supplement</span>
+                <span>{c.addBtn}</span>
               </button>
             ) : (
               <form
@@ -207,14 +205,14 @@ export function InputBench({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[var(--ink-obsidian)]">
-                    Add to cabinet
+                    {c.addTitle}
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowAddForm(false)}
                     className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-obsidian)]"
                   >
-                    Cancel
+                    {c.cancel}
                   </button>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
@@ -222,16 +220,16 @@ export function InputBench({
                     type="text"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    placeholder="e.g. Clopidogrel"
-                    aria-label="Medication name"
+                    placeholder={c.namePlaceholder}
+                    aria-label={c.namePlaceholder}
                     className="col-span-2 h-10 rounded-md border border-[var(--rule-hairline)] bg-white px-2.5 text-sm text-[var(--ink-obsidian)]"
                   />
                   <input
                     type="text"
                     value={newDose}
                     onChange={(e) => setNewDose(e.target.value)}
-                    placeholder="75 mg"
-                    aria-label="Dose"
+                    placeholder={c.dosePlaceholder}
+                    aria-label={c.dosePlaceholder}
                     className="h-10 rounded-md border border-[var(--rule-hairline)] bg-white px-2.5 text-sm text-[var(--ink-obsidian)]"
                   />
                 </div>
@@ -239,26 +237,24 @@ export function InputBench({
                   <select
                     value={newFreq}
                     onChange={(e) => setNewFreq(e.target.value as MedicationFrequency)}
-                    aria-label="Frequency"
                     className="h-10 rounded-md border border-[var(--rule-hairline)] bg-white px-2 text-xs font-medium text-[var(--ink-obsidian)]"
                   >
-                    <option value="once-daily-morning">Once daily (AM)</option>
-                    <option value="once-daily-evening">Once daily (PM)</option>
-                    <option value="once-daily-bedtime">Bedtime</option>
-                    <option value="twice-daily">Twice daily</option>
-                    <option value="three-times-daily">Three times daily</option>
-                    <option value="as-needed">As needed (PRN)</option>
+                    {(Object.keys(c.freqLabels) as MedicationFrequency[]).map((fk) => (
+                      <option key={fk} value={fk}>
+                        {c.freqLabels[fk]}
+                      </option>
+                    ))}
                   </select>
                   <select
                     value={newFood}
                     onChange={(e) => setNewFood(e.target.value as FoodRequirement)}
-                    aria-label="Food rule"
                     className="h-10 rounded-md border border-[var(--rule-hairline)] bg-white px-2 text-xs font-medium text-[var(--ink-obsidian)]"
                   >
-                    <option value="any">Food: auto</option>
-                    <option value="empty-stomach">Empty stomach</option>
-                    <option value="with-food">With meal</option>
-                    <option value="bedtime">Bedtime</option>
+                    {(Object.keys(c.foodOptions) as FoodRequirement[]).map((fk) => (
+                      <option key={fk} value={fk}>
+                        {c.foodOptions[fk]}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex items-center justify-between pt-1">
@@ -269,13 +265,13 @@ export function InputBench({
                       onChange={(e) => setNewOtc(e.target.checked)}
                       className="h-4 w-4 accent-[var(--rx-amber)]"
                     />
-                    <span>OTC / supplement</span>
+                    <span>{c.otcCheckbox}</span>
                   </label>
                   <button
                     type="submit"
                     className="min-h-[34px] rounded-md bg-[var(--rx-amber)] px-3 text-xs font-bold text-white hover:bg-[var(--rx-amber-hover)]"
                   >
-                    Add item
+                    {c.addItemBtn}
                   </button>
                 </div>
               </form>
@@ -284,23 +280,28 @@ export function InputBench({
             {/* Diet / Habit Flags */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span className="text-xs font-semibold text-[var(--ink-slate)]">
-                Diet &amp; habits
+                {c.dietHabits}
               </span>
               <div className="flex items-center gap-1.5">
-                {["grapefruit", "alcohol"].map((factor) => {
-                  const active = lifestyleFactors.includes(factor);
+                {(
+                  [
+                    { key: "grapefruit", label: c.grapefruit },
+                    { key: "alcohol", label: c.alcohol },
+                  ] as const
+                ).map(({ key, label }) => {
+                  const active = lifestyleFactors.includes(key);
                   return (
                     <button
-                      key={factor}
+                      key={key}
                       type="button"
-                      onClick={() => onToggleLifestyle(factor)}
-                      className={`min-h-[32px] rounded-md border px-2.5 text-xs font-semibold capitalize transition-colors ${
+                      onClick={() => onToggleLifestyle(key)}
+                      className={`min-h-[32px] rounded-md border px-2.5 text-xs font-semibold transition-colors ${
                         active
                           ? "border-[var(--rx-amber)] bg-[var(--rx-amber-soft)] text-[var(--rx-amber)]"
                           : "border-[var(--rule-hairline)] bg-[var(--paper-slip)] text-[var(--ink-slate)] hover:text-[var(--ink-obsidian)]"
                       }`}
                     >
-                      {active ? `✓ ${factor}` : `+ ${factor}`}
+                      {active ? `✓ ${label}` : `+ ${label}`}
                     </button>
                   );
                 })}
@@ -326,14 +327,14 @@ export function InputBench({
               htmlFor="discharge-textarea"
               className="block text-xs font-bold text-[var(--ink-obsidian)]"
             >
-              Paste hospital discharge sheet or pharmacy list
+              {c.pasteLabel}
             </label>
             <textarea
               id="discharge-textarea"
               rows={7}
               value={rawText}
               onChange={(e) => onRawTextChange(e.target.value)}
-              placeholder="Warfarin 5mg evening, Levothyroxine 50mcg morning, Calcium 500mg morning..."
+              placeholder={c.pastePlaceholder}
               className="w-full rounded-lg border border-[var(--rule-hairline)] bg-[var(--paper-slip)] p-3 text-xs leading-relaxed text-[var(--ink-obsidian)]"
             />
             <button
@@ -376,7 +377,7 @@ export function InputBench({
               {previewUrl ? (
                 <img
                   src={previewUrl}
-                  alt="Uploaded medication label preview"
+                  alt={c.photoTitle}
                   className="mb-3 max-h-36 rounded-md border border-[var(--rule-hairline)] object-contain"
                 />
               ) : (
@@ -384,15 +385,13 @@ export function InputBench({
                   <Upload className="h-5 w-5" aria-hidden="true" />
                 </div>
               )}
-              <p className="text-sm font-bold text-[var(--ink-obsidian)]">
-                Snap or drop pill bottles
-              </p>
+              <p className="text-sm font-bold text-[var(--ink-obsidian)]">{c.photoTitle}</p>
               <p className="mt-1 text-xs leading-relaxed text-[var(--ink-slate)]">
-                Gemini 3.5 Flash Lite reads label text with confidence scores, then verifies live via OpenFDA.
+                {c.photoDesc}
               </p>
             </div>
             <p className="text-[11px] leading-snug text-[var(--ink-muted)]">
-              In-memory only — photos are never stored. Add a Gemini key in API Mode for live vision.
+              {c.photoPrivacy}
             </p>
           </div>
         )}

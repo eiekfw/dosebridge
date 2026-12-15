@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { CheckCircle2, KeyRound, Shield, X } from "lucide-react";
+import { SupportedLanguage } from "@/lib/types";
+import { UI_STRINGS } from "@/lib/i18n";
 
 interface ApiSettingsModalProps {
   open: boolean;
   onClose: () => void;
   serverHasKey: boolean;
   userKey: string;
+  language: SupportedLanguage;
   onSaveKey: (key: string) => void;
 }
 
@@ -16,9 +19,11 @@ export function ApiSettingsModal({
   onClose,
   serverHasKey,
   userKey,
+  language,
   onSaveKey,
 }: ApiSettingsModalProps) {
   const [draft, setDraft] = useState(userKey);
+  const m = UI_STRINGS[language].apiModal;
 
   if (!open) return null;
 
@@ -40,7 +45,7 @@ export function ApiSettingsModal({
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[#F2B374]" aria-hidden="true" />
             <h2 id="api-modal-title" className="font-editorial text-lg font-semibold">
-              AI &amp; Clinical API Configuration
+              {m.title}
             </h2>
           </div>
           <button
@@ -57,20 +62,14 @@ export function ApiSettingsModal({
           <div className="rounded-lg border border-[var(--verified-sage)]/30 bg-[var(--verified-sage-soft)] p-3 text-xs text-[var(--verified-sage)]">
             <div className="flex items-center gap-1.5 font-bold">
               <CheckCircle2 className="h-4 w-4" />
-              Always Live (No Key Needed)
+              {m.alwaysLiveTitle}
             </div>
-            <p className="mt-1">
-              NIH RxNorm (rxnav.nlm.nih.gov), OpenFDA Official Drug Labels (api.fda.gov), and the 24h Constraint Solver run live automatically for every analysis.
-            </p>
+            <p className="mt-1">{m.alwaysLiveDesc}</p>
           </div>
 
           <div className="rounded-lg border border-[var(--rule-hairline)] bg-[var(--paper-slip)] p-3 text-xs text-[var(--ink-slate)]">
-            <strong>Gemini 3.5 Flash Lite Status: </strong>
-            {serverHasKey
-              ? "Server key active — multimodal pill-bottle scanning & AI parsing enabled."
-              : userKey
-              ? "Session BYOK key active — multimodal photo scanning enabled."
-              : "Using deterministic clinical parser fallback. Paste a free Gemini API key below to unlock live pill-bottle photo scanning."}
+            <strong>{m.geminiStatusLabel} </strong>
+            {serverHasKey ? m.statusServer : userKey ? m.statusByok : m.statusFallback}
           </div>
 
           <form onSubmit={handleSave} className="space-y-3 pt-1">
@@ -79,7 +78,7 @@ export function ApiSettingsModal({
                 htmlFor="gemini-key-input"
                 className="mb-1 block text-xs font-bold text-[var(--ink-obsidian)]"
               >
-                Optional Gemini API Key (BYOK — browser session only)
+                {m.byokLabel}
               </label>
               <input
                 id="gemini-key-input"
@@ -93,9 +92,7 @@ export function ApiSettingsModal({
 
             <div className="flex items-start gap-2 text-xs text-[var(--ink-muted)]">
               <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--spruce-deep)]" />
-              <span>
-                Stored only in <code>sessionStorage</code> while this tab is open. Never persisted on any server.
-              </span>
+              <span>{m.sessionStorageNote}</span>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
@@ -109,14 +106,14 @@ export function ApiSettingsModal({
                   }}
                   className="min-h-[40px] rounded-lg border border-[var(--rule-hairline)] px-3.5 text-xs font-bold text-[var(--signal-crimson)] hover:bg-[var(--signal-crimson-soft)]"
                 >
-                  Clear Key
+                  {m.clearKey}
                 </button>
               )}
               <button
                 type="submit"
                 className="min-h-[40px] rounded-lg bg-[var(--spruce-deep)] px-4 text-xs font-bold text-white hover:bg-[var(--spruce-mid)]"
               >
-                Save Session Key
+                {m.saveKey}
               </button>
             </div>
           </form>

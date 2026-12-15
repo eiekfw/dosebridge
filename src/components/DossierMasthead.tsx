@@ -40,7 +40,7 @@ export function DossierMasthead({
             </p>
           </div>
 
-          {/* Architectural Clinical Dossier Stamp Ledger (replaces generic SaaS KPI boxes) */}
+          {/* Architectural Clinical Dossier Stamp Ledger */}
           <div className="grid grid-cols-2 gap-y-4 border-t border-white/15 pt-5 sm:grid-cols-4 sm:divide-x sm:divide-white/15">
             <div className="sm:pr-4">
               <div className="flex items-center gap-1.5 text-xs text-[#A7C5C7]">
@@ -49,7 +49,7 @@ export function DossierMasthead({
                 ) : (
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#5CE0A8]" aria-hidden="true" />
                 )}
-                <span>Critical conflicts</span>
+                <span>{t.mastheadMetrics.critical}</span>
               </div>
               <p
                 className={`tabular-nums mt-1 font-editorial text-3xl font-semibold ${
@@ -63,7 +63,7 @@ export function DossierMasthead({
             <div className="sm:px-4">
               <div className="flex items-center gap-1.5 text-xs text-[#A7C5C7]">
                 <FileCheck2 className="h-3.5 w-3.5 text-[#7BE6B9]" aria-hidden="true" />
-                <span>OpenFDA labels</span>
+                <span>{t.mastheadMetrics.openfda}</span>
               </div>
               <p className="tabular-nums mt-1 font-editorial text-3xl font-semibold text-white">
                 {analysis ? `${fdaVerified}/${totalMeds}` : "—"}
@@ -71,7 +71,7 @@ export function DossierMasthead({
             </div>
 
             <div className="sm:px-4">
-              <p className="text-xs text-[#A7C5C7]">NIH RxNorm live</p>
+              <p className="text-xs text-[#A7C5C7]">{t.mastheadMetrics.rxnorm}</p>
               <p className="tabular-nums mt-1 font-editorial text-3xl font-semibold text-white">
                 {analysis ? `${rxVerified}/${totalMeds}` : "—"}
               </p>
@@ -80,7 +80,7 @@ export function DossierMasthead({
             <div className="sm:pl-4">
               <div className="flex items-center gap-1.5 text-xs text-[#A7C5C7]">
                 <ArrowRightLeft className="h-3.5 w-3.5 text-[#F2B374]" aria-hidden="true" />
-                <span>Safe gaps solved</span>
+                <span>{t.mastheadMetrics.gapsSolved}</span>
               </div>
               <p className="tabular-nums mt-1 font-editorial text-3xl font-semibold text-[#F7C591]">
                 {analysis ? gapsSolved : "—"}
@@ -93,7 +93,7 @@ export function DossierMasthead({
         <div className="space-y-2.5 lg:col-span-5">
           <div className="flex items-center justify-between text-xs text-[#A7C5C7]">
             <span className="font-semibold text-[#E5EFEF]">{t.scenariosLabel}</span>
-            <span>No login needed</span>
+            <span>{t.noLoginNeeded}</span>
           </div>
 
           <div className="space-y-2">
@@ -128,11 +128,11 @@ export function DossierMasthead({
                           isSelected ? "text-[var(--rx-amber)]" : "text-[#F2B374]"
                         }`}
                       >
-                        {sc.badge.replace(" · ", " — ")}
+                        {sc.badge[language]}
                       </span>
                       {isSelected && (
                         <span className="rounded bg-[var(--spruce-deep)] px-2 py-0.5 text-[10px] font-bold text-white">
-                          Active dossier
+                          {t.activeDossier}
                         </span>
                       )}
                     </div>
@@ -141,14 +141,14 @@ export function DossierMasthead({
                         isSelected ? "text-[var(--ink-obsidian)]" : "text-white"
                       }`}
                     >
-                      {sc.title}
+                      {sc.title[language]}
                     </p>
                     <p
                       className={`mt-0.5 line-clamp-1 text-xs ${
                         isSelected ? "text-[var(--ink-slate)]" : "text-[#BFD7D8]"
                       }`}
                     >
-                      {sc.highlights[0]}
+                      {sc.highlights[language][0]}
                     </p>
                   </div>
                 </button>

@@ -200,6 +200,11 @@ export function solveCircadianSchedule(
         movable.period = classifyPeriod(bestWindow.mins, anchorMins);
         movable.wasShiftedForSafety = true;
         movable.shiftReason = `Moved from ${originalTime} to ${movable.time} (${bestWindow.name}) to enforce ≥ ${constraint.minHours}h gap from ${fixedGroup[0].canonicalName}.`;
+        movable.shiftMeta = {
+          originalTime,
+          minGapHours: constraint.minHours,
+          referenceMed: fixedGroup[0].canonicalName,
+        };
       }
     }
   }

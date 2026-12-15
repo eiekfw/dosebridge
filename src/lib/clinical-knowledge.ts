@@ -26,6 +26,7 @@ export interface ClinicalInteractionRule {
   severity: AlertSeverity;
   category: AlertCategory;
   title: string;
+  titleI18n?: Record<SupportedLanguage, string>;
   mechanism: string;
   minSeparationHours?: number;
   citationLabel: string;
@@ -490,6 +491,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "critical",
     category: "drug-drug",
     title: "Major Bleeding Risk: Warfarin + Ibuprofen (NSAID)",
+    titleI18n: {
+      en: "Major Bleeding Risk: Warfarin + Ibuprofen (NSAID)",
+      "zh-TW": "重大出血風險：Warfarin + Ibuprofen（消炎止痛藥）",
+      es: "Riesgo Mayor de Hemorragia: Warfarina + Ibuprofeno (AINE)",
+    },
     mechanism:
       "NSAIDs irritate the gastric mucosa and impair platelet aggregation while warfarin inhibits clotting factors (II, VII, IX, X), compounding GI hemorrhage risk 3–6x.",
     citationLabel: "FDA Boxed Warning & Drug Interactions (Warfarin / NSAIDs)",
@@ -511,6 +517,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "critical",
     category: "drug-drug",
     title: "Elevated Bleeding Risk: Warfarin + Aspirin",
+    titleI18n: {
+      en: "Elevated Bleeding Risk: Warfarin + Aspirin",
+      "zh-TW": "出血風險升高：Warfarin + 阿斯匹靈",
+      es: "Mayor Riesgo de Sangrado: Warfarina + Aspirina",
+    },
     mechanism:
       "Dual antithrombotic therapy (anticoagulant + antiplatelet) significantly increases major bleeding unless explicitly co-prescribed and INR-monitored by cardiology.",
     citationLabel: "OpenFDA Warfarin Label — Anticoagulant/Antiplatelet Warning",
@@ -532,6 +543,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "timing",
     category: "food-timing",
     title: "Absorption Block: Separate Levothyroxine & Calcium by ≥ 4 Hours",
+    titleI18n: {
+      en: "Absorption Block: Separate Levothyroxine & Calcium by ≥ 4 Hours",
+      "zh-TW": "吸收阻斷警示：Levothyroxine 與鈣片須間隔 ≥ 4 小時",
+      es: "Bloqueo de Absorción: Separe Levotiroxina y Calcio ≥ 4 Horas",
+    },
     mechanism:
       "Calcium cations bind directly to levothyroxine in the gastrointestinal tract (chelation), cutting thyroid hormone absorption by up to 20–40%.",
     minSeparationHours: 4,
@@ -554,6 +570,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "timing",
     category: "food-timing",
     title: "Absorption Block: Separate Levothyroxine & Iron by ≥ 4 Hours",
+    titleI18n: {
+      en: "Absorption Block: Separate Levothyroxine & Iron by ≥ 4 Hours",
+      "zh-TW": "吸收阻斷警示：Levothyroxine 與鐵劑須間隔 ≥ 4 小時",
+      es: "Bloqueo de Absorción: Separe Levotiroxina y Hierro ≥ 4 Horas",
+    },
     mechanism:
       "Ferrous salts form insoluble ferric-thyroxine complexes in the gut, significantly lowering serum T4 levels.",
     minSeparationHours: 4,
@@ -576,6 +597,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "moderate",
     category: "drug-drug",
     title: "Kidney & Blood Pressure Conflict: Lisinopril + Ibuprofen",
+    titleI18n: {
+      en: "Kidney & Blood Pressure Conflict: Lisinopril + Ibuprofen",
+      "zh-TW": "腎臟與血壓衝突：Lisinopril + Ibuprofen",
+      es: "Conflicto Renal y de Presión: Lisinopril + Ibuprofeno",
+    },
     mechanism:
       "NSAIDs inhibit renal prostaglandins needed for afferent arteriolar dilation while ACE inhibitors dilate efferent arterioles, reducing GFR and blunting antihypertensive control.",
     citationLabel: "FDA Lisinopril Label — Section 7 (NSAIDs / Renal Function)",
@@ -597,6 +623,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "timing",
     category: "food-timing",
     title: "Antibiotic Failure Risk: Separate Ciprofloxacin & Magnesium (≥ 4h)",
+    titleI18n: {
+      en: "Antibiotic Failure Risk: Separate Ciprofloxacin & Magnesium (≥ 4h)",
+      "zh-TW": "抗生素失效風險：Ciprofloxacin 與鎂劑須間隔 ≥ 4 小時",
+      es: "Riesgo de Falla Antibiótica: Separe Ciprofloxacino y Magnesio (≥ 4h)",
+    },
     mechanism:
       "Divalent magnesium ions chelate fluoroquinolones in the GI tract, reducing ciprofloxacin bioavailability by up to 90% and risking treatment failure.",
     minSeparationHours: 4,
@@ -619,6 +650,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "timing",
     category: "food-timing",
     title: "Antibiotic Absorption Block: Separate Ciprofloxacin & Calcium",
+    titleI18n: {
+      en: "Antibiotic Absorption Block: Separate Ciprofloxacin & Calcium",
+      "zh-TW": "抗生素吸收受阻：Ciprofloxacin 與鈣片須間隔 ≥ 4 小時",
+      es: "Bloqueo de Absorción: Separe Ciprofloxacino y Calcio",
+    },
     mechanism:
       "Calcium supplements chelate ciprofloxacin in the digestive tract, lowering antibiotic blood levels.",
     minSeparationHours: 4,
@@ -641,6 +677,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "moderate",
     category: "drug-drug",
     title: "Blood Sugar Swing Alert: Ciprofloxacin + Metformin",
+    titleI18n: {
+      en: "Blood Sugar Swing Alert: Ciprofloxacin + Metformin",
+      "zh-TW": "血糖劇烈波動警示：Ciprofloxacin + Metformin",
+      es: "Alerta de Fluctuación de Glucosa: Ciprofloxacino + Metformina",
+    },
     mechanism:
       "Fluoroquinolones can disturb glucose homeostasis (both severe hypoglycemia and hyperglycemia) in patients taking oral antidiabetic agents.",
     citationLabel: "FDA Fluoroquinolone Class Safety Communication (Dysglycemia)",
@@ -662,6 +703,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "critical",
     category: "lifestyle",
     title: "Food-Drug Warning: Simvastatin + Grapefruit Juice",
+    titleI18n: {
+      en: "Food-Drug Warning: Simvastatin + Grapefruit Juice",
+      "zh-TW": "飲食藥物禁忌：Simvastatin + 葡萄柚汁",
+      es: "Advertencia Alimento-Fármaco: Simvastatina + Jugo de Toronja",
+    },
     mechanism:
       "Furanocoumarins in grapefruit irreversibly inhibit intestinal CYP3A4, multiplying simvastatin blood concentrations and elevating myopathy/rhabdomyolysis risk.",
     citationLabel: "FDA Simvastatin Label — Avoid Grapefruit Juice",
@@ -683,6 +729,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "critical",
     category: "drug-drug",
     title: "Serotonin Syndrome Risk: Sertraline (SSRI) + Dextromethorphan",
+    titleI18n: {
+      en: "Serotonin Syndrome Risk: Sertraline (SSRI) + Dextromethorphan",
+      "zh-TW": "血清素症候群風險：Sertraline（SSRI）+ 止咳藥右美沙芬",
+      es: "Riesgo de Síndrome Serotoninérgico: Sertralina + Dextrometorfano",
+    },
     mechanism:
       "Both SSRIs and dextromethorphan increase synaptic serotonin; co-administration risks serotonin toxicity (agitation, hyperthermia, clonus, tachycardia).",
     citationLabel: "FDA Sertraline Label — Section 5.2 (Serotonin Syndrome)",
@@ -704,6 +755,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "critical",
     category: "drug-drug",
     title: "Reduced Clot Protection: Clopidogrel + Omeprazole",
+    titleI18n: {
+      en: "Reduced Clot Protection: Clopidogrel + Omeprazole",
+      "zh-TW": "抗血栓保護力下降：Clopidogrel + Omeprazole",
+      es: "Menor Protección Anticoagulante: Clopidogrel + Omeprazol",
+    },
     mechanism:
       "Omeprazole strongly inhibits CYP2C19, preventing conversion of clopidogrel into its active antiplatelet metabolite and raising recurrent clot risk.",
     citationLabel: "FDA Clopidogrel Boxed Warning & Drug Interactions (CYP2C19)",
@@ -725,6 +781,11 @@ export const CLINICAL_INTERACTION_RULES: ClinicalInteractionRule[] = [
     severity: "moderate",
     category: "drug-drug",
     title: "Increased GI Bleeding Risk: Sertraline + Aspirin",
+    titleI18n: {
+      en: "Increased GI Bleeding Risk: Sertraline + Aspirin",
+      "zh-TW": "腸胃道出血風險增加：Sertraline + 阿斯匹靈",
+      es: "Mayor Riesgo de Sangrado Gástrico: Sertralina + Aspirina",
+    },
     mechanism:
       "SSRIs deplete platelet serotonin needed for hemostasis; combining with aspirin (including hidden aspirin in Excedrin) compounds upper GI bleeding risk.",
     citationLabel: "FDA Sertraline Label — Section 5.4 (Abnormal Bleeding)",

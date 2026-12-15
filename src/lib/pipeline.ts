@@ -143,13 +143,17 @@ export async function runNeuroSymbolicPipeline(
     if (owners.length >= 2) {
       const names = owners.map((o) => o.name);
       const isApap = ingredient === "acetaminophen";
+      const capIng = ingredient.charAt(0).toUpperCase() + ingredient.slice(1);
       alerts.push({
         id: `dup-${ingredient}`,
         severity: "critical",
         category: "duplicate-ingredient",
-        title: `Duplicate Active Ingredient: ${
-          ingredient.charAt(0).toUpperCase() + ingredient.slice(1)
-        } in ${owners.length} Products`,
+        title: `Duplicate Active Ingredient: ${capIng} in ${owners.length} Products`,
+        titleI18n: {
+          en: `Duplicate Active Ingredient: ${capIng} in ${owners.length} Products`,
+          "zh-TW": `重複有效成分警示：${owners.length} 種藥品皆含 ${isApap ? "乙醯胺酚（Acetaminophen）" : capIng}`,
+          es: `Ingrediente Activo Duplicado: ${capIng} en ${owners.length} Productos`,
+        },
         medicationsInvolved: names,
         plainSummary: {
           en: isApap
@@ -220,6 +224,7 @@ export async function runNeuroSymbolicPipeline(
         severity: rule.severity,
         category: rule.category,
         title: rule.title,
+        titleI18n: rule.titleI18n,
         medicationsInvolved: involved,
         plainSummary: rule.plainSummary,
         mechanism: rule.mechanism,
@@ -260,6 +265,11 @@ export async function runNeuroSymbolicPipeline(
           severity: looksCritical ? "critical" : "moderate",
           category: "drug-drug",
           title: `OpenFDA Label Interaction Flag: ${medA.canonicalName} + ${medB.canonicalName}`,
+          titleI18n: {
+            en: `OpenFDA Label Interaction Flag: ${medA.canonicalName} + ${medB.canonicalName}`,
+            "zh-TW": `OpenFDA 官方仿單交互作用標記：${medA.canonicalName} + ${medB.canonicalName}`,
+            es: `Alerta de Etiqueta OpenFDA: ${medA.canonicalName} + ${medB.canonicalName}`,
+          },
           medicationsInvolved: [medA.canonicalName, medB.canonicalName],
           plainSummary: {
             en: `The official FDA drug label explicitly mentions an interaction between ${medA.canonicalName} and ${medB.canonicalName}. Review the verbatim FDA excerpt below with your pharmacist.`,

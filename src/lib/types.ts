@@ -67,6 +67,7 @@ export interface SafetyAlert {
   severity: AlertSeverity;
   category: AlertCategory;
   title: string;
+  titleI18n?: Record<SupportedLanguage, string>;
   medicationsInvolved: string[];
   plainSummary: Record<SupportedLanguage, string>;
   mechanism: string;
@@ -97,6 +98,11 @@ export interface ScheduledDose {
   foodInstruction: FoodRequirement;
   wasShiftedForSafety: boolean;
   shiftReason?: string;
+  shiftMeta?: {
+    originalTime: string;
+    minGapHours: number;
+    referenceMed: string;
+  };
   hasCriticalAlert: boolean;
   isOTC?: boolean;
 }
