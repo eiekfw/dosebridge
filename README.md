@@ -1,7 +1,7 @@
 # DoseBridge — Neuro-Symbolic Medication Safety & 24-Hour Schedule Copilot
 
 > **Built for SLAY HACKS 2026** · *Build Bold. Think Beyond. Create with AI.*  
-> **Live Demo (Zero Login)**: [https://dosebridge.vercel.app](https://dosebridge.vercel.app) · **YouTube Demo (1080p)**: [https://youtu.be/yPF5Pyy3ogE](https://youtu.be/yPF5Pyy3ogE) · **Pitch Deck PDF**: [DoseBridge_SLAY_HACKS_2026_Pitch_Deck.pdf](submission_assets/DoseBridge_SLAY_HACKS_2026_Pitch_Deck.pdf)
+> **Live Demo (Zero Login)**: [https://dosebridge.vercel.app](https://dosebridge.vercel.app) · **YouTube Demo (1080p)**: [https://youtu.be/nsywHcUkSLA](https://youtu.be/nsywHcUkSLA) · **Pitch Deck PDF**: [DoseBridge_SLAY_HACKS_2026_Pitch_Deck.pdf](submission_assets/DoseBridge_SLAY_HACKS_2026_Pitch_Deck.pdf)
 
 ![DoseBridge Cover](submission_assets/00_cover_thumbnail.png)
 
