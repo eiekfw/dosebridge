@@ -1,0 +1,123 @@
+1
+00:00:00,080 --> 00:00:01,243
+Meet DoseBridge —
+
+2
+00:00:01,243 --> 00:00:05,621
+a neuro-symbolic medication safety and 24-hour schedule copilot,
+
+3
+00:00:05,621 --> 00:00:07,400
+built for SLAY HACKS 2026.
+
+4
+00:00:08,010 --> 00:00:10,818
+Every year, over 1.3 million emergency visits
+
+5
+00:00:10,818 --> 00:00:14,125
+happen from preventable medication conflicts at home.
+
+6
+00:00:14,125 --> 00:00:18,868
+Open DoseBridge with zero login, and it immediately verifies a post-hospital
+
+7
+00:00:18,868 --> 00:00:23,423
+discharge list live against NIH RxNorm and OpenFDA official drug labels —
+
+8
+00:00:23,423 --> 00:00:26,044
+flagging a critical Warfarin and Ibuprofen
+
+9
+00:00:26,044 --> 00:00:28,790
+bleeding risk with verbatim FDA label proof.
+
+10
+00:00:29,400 --> 00:00:32,291
+Next, our deterministic 24-hour constraint solver
+
+11
+00:00:32,291 --> 00:00:34,592
+maps every dose to real daily routines.
+
+12
+00:00:34,592 --> 00:00:38,840
+Notice how Calcium Carbonate was automatically shifted from breakfast to
+
+13
+00:00:38,840 --> 00:00:42,675
+lunch to enforce a safe 6-hour absorption gap from Levothyroxine.
+
+14
+00:00:42,675 --> 00:00:47,100
+Adjust any meal time, and the circadian timeline re-solves instantaneously.
+
+15
+00:00:47,710 --> 00:00:51,077
+Now let's test live Gemini 3.5 Flash Lite extraction
+
+16
+00:00:51,077 --> 00:00:55,480
+on a brand-new discharge note containing Clopidogrel and Omeprazole.
+
+17
+00:00:55,480 --> 00:00:58,329
+Within seconds, Gemini extracts the regimen,
+
+18
+00:00:58,329 --> 00:01:04,350
+NIH RxNorm resolves each RxCUI, and OpenFDA catches a critical clot-protection conflict live.
+
+19
+00:01:04,960 --> 00:01:08,250
+DoseBridge also exposes hidden over-the-counter overlaps —
+
+20
+00:01:08,250 --> 00:01:11,824
+catching Serotonin Syndrome between Sertraline and cough syrup,
+
+21
+00:01:11,824 --> 00:01:15,455
+plus duplicate Acetaminophen hidden inside Tylenol and Excedrin.
+
+22
+00:01:15,455 --> 00:01:18,462
+Switch to Traditional Chinese or Spanish in one click
+
+23
+00:01:18,462 --> 00:01:22,660
+for large-print bottle labels and a tear-off pharmacist consultation slip.
+
+24
+00:01:23,270 --> 00:01:26,565
+Finally, Responsible AI is built directly into the product.
+
+25
+00:01:26,565 --> 00:01:31,201
+Open the Safety Audit Ledger to inspect deterministic versus generative provenance,
+
+26
+00:01:31,201 --> 00:01:32,988
+and test our clinical guardrail:
+
+27
+00:01:32,988 --> 00:01:34,887
+asking whether to stop Warfarin is
+
+28
+00:01:34,887 --> 00:01:38,070
+blocked deterministically before any language model runs.
+
+29
+00:01:38,680 --> 00:01:39,450
+DoseBridge —
+
+30
+00:01:39,450 --> 00:01:40,990
+real clinical grounding,
+
+31
+00:01:40,990 --> 00:01:44,840
+conflict-free daily care, live now at dosebridge.vercel.app.

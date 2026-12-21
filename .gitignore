@@ -34,3 +34,5 @@ next-env.d.ts
 submission_assets/*.mp4
 submission_assets/*.webm
 submission_assets/_tmp/
+submission/*.mp4
+submission/_tmp/
