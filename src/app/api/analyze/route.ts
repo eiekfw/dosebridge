@@ -27,6 +27,7 @@ const analyzeSchema = z.object({
   rawText: z.string().max(12000).optional(),
   medications: z.array(medicationSchema).max(25).optional(),
   lifestyleFactors: z.array(z.string()).max(10).optional(),
+  patientFactors: z.array(z.enum(["age-65-plus", "kidney-caution", "liver-caution"])).max(5).optional(),
   patientContext: z.string().max(500).optional(),
   anchorTimes: z
     .object({

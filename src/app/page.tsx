@@ -19,6 +19,7 @@ import {
   AnalysisResponse,
   AnchorTimes,
   MedicationInput,
+  PatientRiskFactor,
   SupportedLanguage,
 } from "@/lib/types";
 
@@ -32,6 +33,7 @@ export default function HomePage() {
   const [lifestyleFactors, setLifestyleFactors] = useState<string[]>(
     initialScenario.lifestyleFactors
   );
+  const [patientFactors, setPatientFactors] = useState<PatientRiskFactor[]>([]);
   const [anchors, setAnchors] = useState<AnchorTimes>(initialScenario.defaultAnchors);
 
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
@@ -50,6 +52,7 @@ export default function HomePage() {
       meds?: MedicationInput[];
       text?: string;
       lifestyle?: string[];
+      patientRisk?: PatientRiskFactor[];
       anchorOverride?: AnchorTimes;
       context?: string;
       keyOverride?: string;
@@ -68,6 +71,7 @@ export default function HomePage() {
             medications: opts.meds,
             rawText: opts.text,
             lifestyleFactors: opts.lifestyle ?? [],
+            patientFactors: opts.patientRisk ?? patientFactors,
             anchorTimes: opts.anchorOverride ?? anchors,
             patientContext: opts.context,
           }),
@@ -100,7 +104,7 @@ export default function HomePage() {
         setLoading(false);
       }
     },
-    [anchors, userGeminiKey]
+    [anchors, patientFactors, userGeminiKey]
   );
 
   useEffect(() => {
@@ -243,6 +247,7 @@ export default function HomePage() {
               medications={medications}
               rawText={rawText}
               lifestyleFactors={lifestyleFactors}
+              patientFactors={patientFactors}
               loading={loading}
               error={error}
               onRawTextChange={(val) => {
@@ -253,16 +258,47 @@ export default function HomePage() {
                 setActiveScenarioId(null);
                 setMedications(next);
               }}
+              onQuickAddAndAnalyze={(item) => {
+                setActiveScenarioId(null);
+                const next = [...medications, item];
+                setMedications(next);
+                runAnalysis({
+                  meds: next,
+                  lifestyle: lifestyleFactors,
+                  patientRisk: patientFactors,
+                  anchorOverride: anchors,
+                });
+              }}
               onToggleLifestyle={(factor) => {
                 setActiveScenarioId(null);
-                setLifestyleFactors((prev) =>
-                  prev.includes(factor) ? prev.filter((f) => f !== factor) : [...prev, factor]
-                );
+                const next = lifestyleFactors.includes(factor)
+                  ? lifestyleFactors.filter((f) => f !== factor)
+                  : [...lifestyleFactors, factor];
+                setLifestyleFactors(next);
+                runAnalysis({
+                  meds: medications,
+                  lifestyle: next,
+                  patientRisk: patientFactors,
+                  anchorOverride: anchors,
+                });
+              }}
+              onTogglePatientFactor={(factor) => {
+                const next = patientFactors.includes(factor)
+                  ? patientFactors.filter((f) => f !== factor)
+                  : [...patientFactors, factor];
+                setPatientFactors(next);
+                runAnalysis({
+                  meds: medications,
+                  lifestyle: lifestyleFactors,
+                  patientRisk: next,
+                  anchorOverride: anchors,
+                });
               }}
               onAnalyzeText={() =>
                 runAnalysis({
                   text: rawText,
                   lifestyle: lifestyleFactors,
+                  patientRisk: patientFactors,
                   anchorOverride: anchors,
                 })
               }
@@ -270,6 +306,7 @@ export default function HomePage() {
                 runAnalysis({
                   meds: medications,
                   lifestyle: lifestyleFactors,
+                  patientRisk: patientFactors,
                   anchorOverride: anchors,
                 })
               }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   AlertOctagon,
   ArrowRightLeft,
+  CalendarPlus,
   Check,
   CheckCircle2,
   Clock,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/types";
 import { parseTimeToMinutes } from "@/lib/scheduler";
 import { formatDisplayTime, TIME_PICKER_OPTIONS, UI_STRINGS } from "@/lib/i18n";
+import { generateCarePlanIcs } from "@/lib/calendar-export";
 
 interface CircadianTimelineProps {
   schedule: ScheduledDose[];
@@ -132,6 +134,19 @@ export function CircadianTimeline({
     { id: "bedtime", label: t.periodLabels.bedtime, icon: Moon },
   ];
 
+  const handleExportIcs = () => {
+    const ics = generateCarePlanIcs(schedule, language);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "dosebridge-daily-schedule.ics";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <section aria-labelledby="timeline-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--rule-strong)] pb-3">
@@ -144,12 +159,23 @@ export function CircadianTimeline({
           </h2>
           <p className="text-xs text-[var(--ink-slate)]">{t.timelineSubtitle}</p>
         </div>
-        {bridges.length > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--verified-sage)]/30 bg-[var(--verified-sage-soft)] px-2.5 py-1 text-xs font-bold text-[var(--verified-sage)]">
-            <ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.gapsVerified(bridges.filter((b) => b.satisfied).length, bridges.length)}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {bridges.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--verified-sage)]/30 bg-[var(--verified-sage-soft)] px-2.5 py-1 text-xs font-bold text-[var(--verified-sage)]">
+              <ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.gapsVerified(bridges.filter((b) => b.satisfied).length, bridges.length)}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleExportIcs}
+            disabled={schedule.length === 0}
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[var(--spruce-deep)]/35 bg-white px-2.5 py-1 text-xs font-bold text-[var(--spruce-deep)] transition-colors hover:bg-[var(--spruce-soft)] disabled:opacity-50"
+          >
+            <CalendarPlus className="h-3.5 w-3.5 text-[var(--rx-amber)]" aria-hidden="true" />
+            <span>{t.exportCalendarBtn}</span>
+          </button>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-[var(--rule-hairline)] bg-[var(--paper-sheet)]">

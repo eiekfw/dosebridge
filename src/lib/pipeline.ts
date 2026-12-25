@@ -15,6 +15,7 @@ import {
   AnchorTimes,
   MedicationInput,
   NormalizedMedication,
+  PatientRiskFactor,
   PharmacistQuestion,
   PipelineStageTelemetry,
   SafetyAlert,
@@ -24,6 +25,7 @@ export interface AnalyzeRequestPayload {
   rawText?: string;
   medications?: MedicationInput[];
   lifestyleFactors?: string[];
+  patientFactors?: PatientRiskFactor[];
   anchorTimes?: AnchorTimes;
   patientContext?: string;
   geminiApiKey?: string;
@@ -290,6 +292,146 @@ export async function runNeuroSymbolicPipeline(
     }
   }
 
+  // (d) Patient-Context Clinical Risk Modifiers (AGS Beers Criteria® 65+, Kidney eGFR, Liver Caution)
+  const patientFactors = new Set<PatientRiskFactor>(payload.patientFactors ?? []);
+
+  if (patientFactors.has("age-65-plus")) {
+    const nsaids = normalizedMeds.filter(
+      (m) => m.activeIngredients.includes("ibuprofen") || m.activeIngredients.includes("aspirin")
+    );
+    if (nsaids.length > 0) {
+      const names = nsaids.map((m) => m.canonicalName);
+      alerts.push({
+        id: "beers-65-nsaid",
+        severity: "moderate",
+        category: "patient-context",
+        title: `AGS Beers Criteria® (Age 65+): Oral NSAID GI & Kidney Caution`,
+        titleI18n: {
+          en: "AGS Beers Criteria® (Age 65+): Oral NSAID GI & Kidney Caution",
+          "zh-TW": "AGS Beers 高齡用藥準則（65+ 歲）：口服 NSAID 腸胃與腎臟警訊",
+          es: "Criterios de Beers (65+ años): Precaución con AINEs Orales",
+        },
+        medicationsInvolved: names,
+        plainSummary: {
+          en: `In adults aged 65+, chronic oral NSAIDs (${names.join(", ")}) carry substantially higher risk of silent GI bleeding, ulcers, blood-pressure spikes, and kidney injury.`,
+          "zh-TW": `65 歲以上長輩使用口服非類固醇消炎止痛藥（${names.join("、")}），發生無痛性胃出血、消化性潰瘍與急性腎損傷的風險顯著升高。`,
+          es: `En adultos mayores de 65 años, los AINEs orales (${names.join(", ")}) elevan el riesgo de úlcera gástrica, sangrado silencioso y daño renal.`,
+        },
+        mechanism:
+          "American Geriatrics Society (AGS) Beers Criteria® strongly recommends avoiding chronic non-COX-2-selective oral NSAIDs in adults ≥ 65 unless gastroprotection and safer alternatives are reviewed.",
+        actionableStep: {
+          en: "Ask your prescriber about topical pain gels (e.g., diclofenac gel) or safer non-NSAID strategies instead of daily oral NSAIDs.",
+          "zh-TW": "建議詢問醫師是否改用局部外用止痛凝膠或其他較不傷胃與腎臟的止痛策略。",
+          es: "Consulte a su médico sobre geles tópicos o alternativas más seguras que los AINEs diarios.",
+        },
+        provenance: ["clinical-rule-engine"],
+        citationLabel: "AGS Beers Criteria® (2023 Update) — Geriatric Medication Safety",
+      });
+    }
+  }
+
+  if (patientFactors.has("kidney-caution")) {
+    const renalMeds = normalizedMeds.filter((m) =>
+      m.activeIngredients.some((ing) =>
+        ["ibuprofen", "metformin", "ciprofloxacin", "lisinopril"].includes(ing)
+      )
+    );
+    if (renalMeds.length > 0) {
+      const names = renalMeds.map((m) => m.canonicalName);
+      alerts.push({
+        id: "renal-egfr-caution",
+        severity: renalMeds.some((m) => m.activeIngredients.includes("ibuprofen"))
+          ? "critical"
+          : "moderate",
+        category: "patient-context",
+        title: `Kidney Function Caution (eGFR Check): ${names.join(", ")}`,
+        titleI18n: {
+          en: `Kidney Function Caution (eGFR Check): ${names.join(", ")}`,
+          "zh-TW": `腎功能注意（須核對 eGFR 劑量）：${names.join("、")}`,
+          es: `Precaución Renal (Revisión de eGFR): ${names.join(", ")}`,
+        },
+        medicationsInvolved: names,
+        plainSummary: {
+          en: `With reduced kidney function, ${names.join(", ")} require eGFR verification—NSAIDs like Ibuprofen should generally be avoided, and drugs like Metformin or Ciprofloxacin may need dose adjustment.`,
+          "zh-TW": `若腎功能偏弱，使用 ${names.join("、")} 須請醫師核對近期 eGFR 數值；Ibuprofen 類止痛藥應盡量避開，Metformin 或抗生素劑量可能需要調整。`,
+          es: `Con función renal reducida, ${names.join(", ")} requieren verificar su eGFR; evite AINEs y confirme el ajuste de dosis.`,
+        },
+        mechanism:
+          "Reduced glomerular filtration impairs clearance of renally excreted drugs (metformin, fluoroquinolones) and heightens vulnerability to NSAID-induced afferent arteriolar vasoconstriction.",
+        actionableStep: {
+          en: "Bring your most recent kidney lab (creatinine / eGFR) to your pharmacist to verify whether every dose is kidney-safe.",
+          "zh-TW": "回診或領藥時請攜帶最近一次抽血腎功能（肌酸酐／eGFR）給藥師與醫師核對安全劑量。",
+          es: "Lleve su análisis renal más reciente (eGFR) a su farmacéutico para confirmar dosis seguras.",
+        },
+        provenance: ["clinical-rule-engine", "openfda-label"],
+        citationLabel: "FDA Renal Dosing & KDIGO Drug Stewardship Guidance",
+      });
+    }
+  }
+
+  if (patientFactors.has("liver-caution")) {
+    const apapMeds = normalizedMeds.filter((m) => m.activeIngredients.includes("acetaminophen"));
+    const statinMeds = normalizedMeds.filter((m) =>
+      m.activeIngredients.some((ing) => ["simvastatin", "atorvastatin"].includes(ing))
+    );
+    if (apapMeds.length > 0) {
+      const names = apapMeds.map((m) => m.canonicalName);
+      alerts.push({
+        id: "hepatic-apap-cap",
+        severity: "critical",
+        category: "patient-context",
+        title: "Liver Caution: Lower Acetaminophen Daily Limit (≤ 2,000 mg/day)",
+        titleI18n: {
+          en: "Liver Caution: Lower Acetaminophen Daily Limit (≤ 2,000 mg/day)",
+          "zh-TW": "肝功能警訊：乙醯胺酚每日安全上限須下修至 ≤ 2,000 mg",
+          es: "Precaución Hepática: Reduzca el Límite de Acetaminofén (≤ 2,000 mg/día)",
+        },
+        medicationsInvolved: names,
+        plainSummary: {
+          en: `Because liver caution is enabled, the safe maximum for Acetaminophen across ${names.join(" + ")} drops from 4,000 mg down to ≤ 2,000 mg per day (and avoid alcohol completely).`,
+          "zh-TW": `已勾選肝功能注意：${names.join(" ＋ ")} 合計之乙醯胺酚每日上限應從 4,000 mg 嚴格下修至 2,000 mg 以下，並完全避免飲酒。`,
+          es: `Con precaución hepática, el máximo seguro de acetaminofén en ${names.join(" + ")} baja de 4,000 mg a ≤ 2,000 mg/día.`,
+        },
+        mechanism:
+          "Reduced hepatic glutathione reserves impair detoxification of NAPQI, the hepatotoxic metabolite of acetaminophen.",
+        actionableStep: {
+          en: "Confirm your exact personal daily Acetaminophen cap with your physician and avoid multi-symptom cold/headache combos.",
+          "zh-TW": "請向主治醫師確認個人專屬乙醯胺酚安全上限，並避免使用複方止痛或感冒藥。",
+          es: "Confirme su límite diario personal con su médico y evite combinaciones OTC.",
+        },
+        provenance: ["clinical-rule-engine", "openfda-label"],
+        citationLabel: "FDA Acetaminophen Hepatotoxicity & AASLD Guidance",
+      });
+    } else if (statinMeds.length > 0) {
+      const names = statinMeds.map((m) => m.canonicalName);
+      alerts.push({
+        id: "hepatic-statin-monitor",
+        severity: "moderate",
+        category: "patient-context",
+        title: `Liver Caution: Monitor Hepatic Function with ${names.join(", ")}`,
+        titleI18n: {
+          en: `Liver Caution: Monitor Hepatic Function with ${names.join(", ")}`,
+          "zh-TW": `肝功能注意：服用 ${names.join("、")} 須追蹤肝指數`,
+          es: `Precaución Hepática: Vigile Enzimas Hepáticas con ${names.join(", ")}`,
+        },
+        medicationsInvolved: names,
+        plainSummary: {
+          en: `Statins (${names.join(", ")}) are processed by the liver; confirm baseline liver enzymes (ALT/AST) are safe for your current dose.`,
+          "zh-TW": `史他汀類降血脂藥（${names.join("、")}）經肝臟代謝，請確認近期肝指數（AST/ALT）適合目前劑量。`,
+          es: `Las estatinas (${names.join(", ")}) se metabolizan en el hígado; verifique sus enzimas hepáticas con su médico.`,
+        },
+        mechanism: "Active hepatic disease or unexplained persistent transaminase elevations are contraindications to statin therapy per FDA labeling.",
+        actionableStep: {
+          en: "Ask your doctor whether routine liver-panel tracking is needed before refilling your statin.",
+          "zh-TW": "回診時請確認是否需安排肝功能抽血追蹤，切勿自行停藥。",
+          es: "Consulte a su médico sobre seguimiento de laboratorio hepático antes de renovar.",
+        },
+        provenance: ["clinical-rule-engine", "openfda-label"],
+        citationLabel: "OpenFDA Statin Label — Hepatic Contraindications & Monitoring",
+      });
+    }
+  }
+
   // Sort alerts by severity: critical -> timing -> moderate -> info
   const severityOrder: Record<SafetyAlert["severity"], number> = {
     critical: 0,
@@ -384,6 +526,7 @@ export async function runNeuroSymbolicPipeline(
     analyzedAt: new Date().toISOString(),
     patientContext: payload.patientContext,
     lifestyleFactors: Array.from(lifestyleFactors),
+    patientFactors: Array.from(patientFactors),
     medications: normalizedMeds,
     alerts,
     schedule,

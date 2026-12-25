@@ -1,5 +1,7 @@
 export type SupportedLanguage = "en" | "zh-TW" | "es";
 
+export type PatientRiskFactor = "age-65-plus" | "kidney-caution" | "liver-caution";
+
 export type ProvenanceSource =
   | "nih-rxnorm"
   | "openfda-label"
@@ -15,7 +17,8 @@ export type AlertCategory =
   | "duplicate-ingredient"
   | "food-timing"
   | "boxed-warning"
-  | "lifestyle";
+  | "lifestyle"
+  | "patient-context";
 
 export type FoodRequirement =
   | "empty-stomach"
@@ -150,6 +153,7 @@ export interface AnalysisResponse {
   analyzedAt: string;
   patientContext?: string;
   lifestyleFactors: string[];
+  patientFactors?: PatientRiskFactor[];
   medications: NormalizedMedication[];
   alerts: SafetyAlert[];
   schedule: ScheduledDose[];

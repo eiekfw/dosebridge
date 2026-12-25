@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   ExternalLink,
   FileCheck2,
   Scissors,
+  Square,
   Stethoscope,
+  Volume2,
 } from "lucide-react";
 import {
   NormalizedMedication,
@@ -28,6 +30,46 @@ export function CaregiverCards({
 }: CaregiverCardsProps) {
   const t = UI_STRINGS[language];
   const [checkedQ, setCheckedQ] = useState<Record<string, boolean>>({});
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const speechLang =
+    language === "zh-TW" ? "zh-TW" : language === "es" ? "es-ES" : "en-US";
+
+  const stopSpeaking = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+  };
+
+  const speakText = (id: string, text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speakingId === id) {
+      stopSpeaking();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = speechLang;
+    utter.rate = 0.96;
+    utter.onend = () => setSpeakingId(null);
+    utter.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(utter);
+  };
+
+  const buildMedSpeech = (med: NormalizedMedication) =>
+    `${med.canonicalName}${med.dose ? `, ${med.dose}` : ""}. ${t.whatItsFor}: ${
+      med.purpose[language]
+    } ${t.howToTake}: ${med.howToTake[language]} ${t.watchFor}: ${med.watchFor[language]}`;
 
   return (
     <div className="space-y-8">
@@ -43,7 +85,28 @@ export function CaregiverCards({
             </h2>
             <p className="text-xs text-[var(--ink-slate)]">{t.caregiverSubtitle}</p>
           </div>
-          <span className="text-xs font-semibold text-[var(--ink-muted)]">{t.capLegend}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-[var(--ink-muted)]">{t.capLegend}</span>
+            <button
+              type="button"
+              onClick={() =>
+                speakText(
+                  "all-cards",
+                  medications.map((m) => buildMedSpeech(m)).join("  ")
+                )
+              }
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[var(--spruce-deep)]/35 bg-white px-2.5 py-1 text-xs font-bold text-[var(--spruce-deep)] transition-colors hover:bg-[var(--spruce-soft)]"
+            >
+              {speakingId === "all-cards" ? (
+                <Square className="h-3 w-3 fill-current text-[var(--signal-crimson)]" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5 text-[var(--rx-amber)]" aria-hidden="true" />
+              )}
+              <span>
+                {speakingId === "all-cards" ? t.stopReadingBtn : t.readAllAloudBtn}
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -73,9 +136,26 @@ export function CaregiverCards({
                       {med.drugClass}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded border border-white/30 px-1.5 py-0.5 text-[10px] font-bold">
-                    {med.isOTC ? "OTC" : "Rx"}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => speakText(med.id, buildMedSpeech(med))}
+                      aria-label={`${
+                        speakingId === med.id ? t.stopReadingBtn : t.readAloudBtn
+                      } ${med.canonicalName}`}
+                      className="inline-flex h-7 items-center gap-1 rounded bg-white/15 px-2 text-[11px] font-bold text-white transition-colors hover:bg-white/25"
+                    >
+                      {speakingId === med.id ? (
+                        <Square className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                      ) : (
+                        <Volume2 className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      <span>{speakingId === med.id ? t.stopReadingBtn : t.readAloudBtn}</span>
+                    </button>
+                    <span className="rounded border border-white/30 px-1.5 py-0.5 text-[10px] font-bold">
+                      {med.isOTC ? "OTC" : "Rx"}
+                    </span>
+                  </div>
                 </div>
 
                 {/* RxCUI + Live FDA Label Specimen Strip */}

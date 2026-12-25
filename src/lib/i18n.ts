@@ -38,6 +38,15 @@ export interface UIStrings {
     dietHabits: string;
     grapefruit: string;
     alcohol: string;
+    patientRiskLabel: string;
+    riskAge65: string;
+    riskKidney: string;
+    riskLiver: string;
+    quickOtcLabel: string;
+    suggestHint: string;
+    samplePhotosLabel: string;
+    sample1Title: string;
+    sample2Title: string;
     pasteLabel: string;
     pastePlaceholder: string;
     photoTitle: string;
@@ -82,6 +91,7 @@ export interface UIStrings {
   timelineTitle: string;
   timelineSubtitle: string;
   gapsVerified: (ok: number, total: number) => string;
+  exportCalendarBtn: string;
   gapSafeSvg: (actual: number, req: number) => string;
   gapUnsafeSvg: (actual: number, req: number) => string;
   anchorLabels: {
@@ -99,6 +109,9 @@ export interface UIStrings {
   caregiverTitle: string;
   caregiverSubtitle: string;
   capLegend: string;
+  readAloudBtn: string;
+  stopReadingBtn: string;
+  readAllAloudBtn: string;
   openFdaLabelLink: string;
   rxnormPending: string;
   confidenceLabel: (pct: number) => string;
@@ -202,6 +215,15 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
       dietHabits: "Diet & habits",
       grapefruit: "Grapefruit",
       alcohol: "Alcohol",
+      patientRiskLabel: "Patient clinical profile",
+      riskAge65: "65+ Senior (Beers)",
+      riskKidney: "Kidney (eGFR)",
+      riskLiver: "Liver Caution",
+      quickOtcLabel: "Quick test: Can I add this OTC?",
+      suggestHint: "Live NIH RxNorm autocomplete",
+      samplePhotosLabel: "Or test Live Gemini Vision in 1 click (no bottle needed):",
+      sample1Title: "3 Pill Bottles (Warfarin + Advil + Thyroid)",
+      sample2Title: "Hospital Discharge Sheet (Clopidogrel + Omeprazole)",
       pasteLabel: "Paste hospital discharge sheet or pharmacy list",
       pastePlaceholder:
         "Warfarin 5mg evening, Levothyroxine 50mcg morning, Calcium 500mg morning...",
@@ -271,6 +293,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
     timelineSubtitle:
       "Adjust wake, meal, or bedtime below — the constraint solver re-computes safe spacing immediately.",
     gapsVerified: (ok, total) => `${ok}/${total} absorption gap(s) verified`,
+    exportCalendarBtn: "Export Reminders (.ics)",
     gapSafeSvg: (actual, req) => `✓ ${actual}h gap (≥ ${req}h safe)`,
     gapUnsafeSvg: (actual, req) => `⚠ ${actual}h gap (need ≥ ${req}h)`,
     anchorLabels: {
@@ -294,6 +317,9 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
     caregiverTitle: "Large-Print Caregiver Medication Cards",
     caregiverSubtitle: "Large-print pharmacy bottle labels in English, 繁體中文, and Español",
     capLegend: "Spruce cap = Prescription · Amber cap = OTC / Supplement",
+    readAloudBtn: "Listen",
+    stopReadingBtn: "Stop",
+    readAllAloudBtn: "Read all aloud",
     openFdaLabelLink: "OpenFDA Label",
     rxnormPending: "RxNorm pending",
     confidenceLabel: (pct) => `Confidence ${pct}%`,
@@ -422,6 +448,15 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
       dietHabits: "日常飲食／習慣",
       grapefruit: "葡萄柚",
       alcohol: "飲酒",
+      patientRiskLabel: "病患高風險情境（臨床加權）",
+      riskAge65: "65+ 長輩 (Beers)",
+      riskKidney: "腎功能注意",
+      riskLiver: "肝功能注意",
+      quickOtcLabel: "快速測試：可以併用這顆成藥嗎？",
+      suggestHint: "NIH RxNorm 即時拼字補全",
+      samplePhotosLabel: "手邊沒藥瓶？一鍵實測 Gemini 視覺掃描：",
+      sample1Title: "藥瓶實拍樣本（Warfarin + Advil + 甲狀腺素）",
+      sample2Title: "醫院出院藥單樣本（Clopidogrel + Omeprazole）",
       pasteLabel: "貼上出院摘要、藥局收據或居家用藥清單",
       pastePlaceholder:
         "Warfarin 5mg 晚上服用、Levothyroxine 50mcg 早上空腹、鈣片 500mg 早上...",
@@ -488,6 +523,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
     timelineTitle: "24 小時零衝突服藥時間軸",
     timelineSubtitle: "隨時微調起床、三餐或睡前時間，約束求解器會即時重算所有安全間隔。",
     gapsVerified: (ok, total) => `${ok}/${total} 組吸收安全間隔已驗證`,
+    exportCalendarBtn: "匯出每日提醒 (.ics)",
     gapSafeSvg: (actual, req) => `✓ 間隔 ${actual}h（≥ ${req}h 安全）`,
     gapUnsafeSvg: (actual, req) => `⚠ 間隔 ${actual}h（需 ≥ ${req}h）`,
     anchorLabels: {
@@ -511,6 +547,9 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
     caregiverTitle: "大字體家屬照護用藥卡",
     caregiverSubtitle: "支援繁體中文、English 與 Español 的實體藥瓶大字體照護卡",
     capLegend: "深松林瓶蓋＝處方藥（Rx） · 琥珀瓶蓋＝成藥／保健品（OTC）",
+    readAloudBtn: "語音朗讀",
+    stopReadingBtn: "停止",
+    readAllAloudBtn: "朗讀全部用藥卡",
     openFdaLabelLink: "查看 FDA 仿單",
     rxnormPending: "待比對 RxNorm",
     confidenceLabel: (pct) => `辨識信心度 ${pct}%`,
@@ -637,6 +676,15 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
       dietHabits: "Dieta y hábitos",
       grapefruit: "Toronja",
       alcohol: "Alcohol",
+      patientRiskLabel: "Perfil clínico del paciente",
+      riskAge65: "65+ Mayor (Beers)",
+      riskKidney: "Riñón (eGFR)",
+      riskLiver: "Hígado",
+      quickOtcLabel: "Prueba rápida: ¿Puedo añadir este OTC?",
+      suggestHint: "Autocompletado NIH RxNorm en vivo",
+      samplePhotosLabel: "¿Sin frascos a mano? Pruebe Gemini Vision en 1 clic:",
+      sample1Title: "3 Frascos (Warfarina + Advil + Levotiroxina)",
+      sample2Title: "Hoja de Alta (Clopidogrel + Omeprazol)",
       pasteLabel: "Pegue el resumen de alta o lista de farmacia",
       pastePlaceholder:
         "Warfarin 5mg noche, Levothyroxine 50mcg ayunas, Calcio 500mg mañana...",
@@ -704,6 +752,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
     timelineSubtitle:
       "Ajuste las horas de comida o sueño abajo y el motor recalculará automáticamente las separaciones seguras.",
     gapsVerified: (ok, total) => `${ok}/${total} separación(es) verificada(s)`,
+    exportCalendarBtn: "Exportar Recordatorios (.ics)",
     gapSafeSvg: (actual, req) => `✓ ${actual}h brecha (≥ ${req}h segura)`,
     gapUnsafeSvg: (actual, req) => `⚠ ${actual}h brecha (mín. ${req}h)`,
     anchorLabels: {
@@ -727,6 +776,9 @@ export const UI_STRINGS: Record<SupportedLanguage, UIStrings> = {
     caregiverTitle: "Tarjetas de Letra Grande para Cuidadores",
     caregiverSubtitle: "Etiquetas de frasco de letra grande en English, 繁體中文 y Español",
     capLegend: "Tapa verde = Receta (Rx) · Tapa ámbar = Venta libre / Suplemento (OTC)",
+    readAloudBtn: "Escuchar",
+    stopReadingBtn: "Detener",
+    readAllAloudBtn: "Leer todo en voz alta",
     openFdaLabelLink: "Etiqueta OpenFDA",
     rxnormPending: "RxNorm pendiente",
     confidenceLabel: (pct) => `Confianza ${pct}%`,
